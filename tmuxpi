@@ -1,0 +1,13 @@
+#!/bin/bash                                                                                                   
+
+SESSIONNAME="wullemup"
+tmux has-session -t $SESSIONNAME &> /dev/null
+
+if [ $? != 0 ] 
+ then
+    tmux new-session -s $SESSIONNAME -n main -d
+    tmux new-window -n git
+    tmux new-window -n nc
+fi
+
+tmux attach -t $SESSIONNAME
