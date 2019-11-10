@@ -7,16 +7,51 @@
 
 # [log2ram](https://github.com/azlux/log2ram)
 
-# [wireguard](https://github.com/pirate/wireguard-docs)
-* Install, enable forwarding, setup iptables, 
+# [Raspi Wireguard](https://github.com/adrianmihalko/raspberrypiwireguard/blob/master/README.md)
+## Server side
+* Install, enable forwarding, setup iptables
 * wg genkey, wg pubkey
-  * wg genkey | tee peer1_privatekey | wg pubkey > peer1_publickey
   * wg genkey | tee server_privatekey | wg pubkey > server_publickey
 * /etc/wireguard/wg0.conf
+`[Interface]
+Address = 192.168.99.1/24
+ListenPort = 51820
+DNS = 192.168.1.5
+PrivateKey = 4FJKvmQNFV1zLvgEAy5r5XNiKhoE++9flJRXDCYGz18=
+
+# replace eth0 with the interface open to the internet (e.g might be wlan0 if wifi)
+PostUp = iptables -A FORWARD -i %i -j ACCEPT; iptables -A FORWARD -o %i -j ACCEPT; iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE
+PostDown = iptables -D FORWARD -i %i -j ACCEPT; iptables -D FORWARD -o %i -j ACCEPT; iptables -t nat -D POSTROUTING -o eth0 -j MASQUERADE
+
+[Peer]
+# Client1 - Smartphone
+PublicKey = ULtGEIkmSFOBC1FCs7BJ/Ffa6V1ea229p6SVK733bxk=
+AllowedIPs = 192.168.99.2/32
+PersistentKeepalive = 60
+
+[Peer]
+# Client2 - NextCloud
+PublicKey = xf7+NxP2J2hYPHVrd33bH6mVdmSf1naHdj6fxGhUAAs=
+AllowedIPs = 192.168.99.3/32
+PersistentKeepalive = 60`
 * wg-quick up /etc/wireguard/wg0.conf
 
+## Client side (e.g. NC)
+* Install
+* on Server: wg genkey | tee peer1_privatekey | wg pubkey > peer1_publickey
+* /etc/wireguard/wg0.conf
+`[Interface]
+Address = 192.168.99.3/24
+PrivateKey = cP4lnTtKU+oH0M/+41eCDxny3qL96r07f630erbE4kg=
+
+[Peer]
+Endpoint = kuh.duckdns.org:51820
+PublicKey = kSSzr4V6WzkXoMzaatdMKYSDMkfoFzCTdzAIMdkqyhs=
+AllowedIPs = 192.168.99.0/24, 192.168.1.0/24
+PersistentKeepalive = 60`
 
 ## More Sources:
 * [Wireguard on the Go](https://www.reddit.com/r/pihole/comments/bl4ka8/guide_pihole_on_the_go_with_wireguard/)
 * [Wireguard with PiHole DNS](https://www.reddit.com/r/pihole/comments/bnihyz/guide_how_to_install_wireguard_on_a_raspberry_pi/)
-* [Raspi Wireguard](https://github.com/adrianmihalko/raspberrypiwireguard/blob/master/README.md)
+* [wireguard](https://github.com/pirate/wireguard-docs)
+
