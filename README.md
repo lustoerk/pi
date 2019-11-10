@@ -14,7 +14,8 @@
   * wg genkey | tee server_privatekey | wg pubkey > server_publickey
 * /etc/wireguard/wg0.conf
 
-`[Interface]
+```
+[Interface]
 Address = 192.168.99.1/24
 ListenPort = 51820
 DNS = 192.168.1.5
@@ -34,15 +35,15 @@ PersistentKeepalive = 60
 PublicKey = xf7+NxP2J2hYPHVrd33bH6mVdmSf1naHdj6fxGhUAAs=
 AllowedIPs = 192.168.99.3/32
 PersistentKeepalive = 60
-`
-
+```
 * wg-quick up /etc/wireguard/wg0.conf
 
 ## Client side (e.g. NC)
 * Install
 * on Server: wg genkey | tee peer1_privatekey | wg pubkey > peer1_publickey
 * /etc/wireguard/wg0.conf
-`
+
+```
 [Interface]
 Address = 192.168.99.3/24
 PrivateKey = cP4lnTtKU+oH0M/+41eCDxny3qL96r07f630erbE4kg=
@@ -52,7 +53,7 @@ Endpoint = kuh.duckdns.org:51820
 PublicKey = kSSzr4V6WzkXoMzaatdMKYSDMkfoFzCTdzAIMdkqyhs=
 AllowedIPs = 192.168.99.0/24, 192.168.1.0/24
 PersistentKeepalive = 60
-`
+```
 
 ## More Sources:
 * [Wireguard on the Go](https://www.reddit.com/r/pihole/comments/bl4ka8/guide_pihole_on_the_go_with_wireguard/)
