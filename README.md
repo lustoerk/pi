@@ -1,7 +1,7 @@
 # [PiHole Installation from Scratch](https://www.myhelpfulguides.com/2018/07/15/install-pi-hole-raspbian-lite/)
 * Buy Pi, prepare SD Card, enable SSH, change PW, update, wget basic-install.sh, pihole setup, DoH, Log2ram
 
-## [Best Security settings](https://github.com/imthenachoman/How-To-Secure-A-Linux-Server) or [Elektronik Kompendiums Guide](https://www.elektronik-kompendium.de/sites/raspberry-pi/2002251.htm)
+## [Best Security settings](https://github.com/imthenachoman/How-To-Secure-A-Linux-Server) or [Elektronik Kompendiums Guide](https://www.elektronik-kompendium.de/sites/raspberry-pi/2002251.htm) or [Thomas Krenn](https://www.thomas-krenn.com/de/wiki/Absicherung_eines_Debian_Servers)
 1. SSH
   1.1 use Keys
   1.2 allowGroup
