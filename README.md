@@ -5,7 +5,9 @@
 1. SSH
   1.1 use Keys
   1.2 allowGroup
+  1.3 Change Port to 22722
 2. Automatic Upgrades
+3. 
 
 ## [fail2ban](http://kamilslab.com/2016/12/11/how-to-install-fail2ban-on-the-raspberry-pi/)
 
