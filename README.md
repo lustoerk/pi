@@ -13,11 +13,11 @@
 * sudo raspi-config
 	* change to "boot into cli"
 ### [24/7 Configuration](https://www.elektronik-kompendium.de/sites/raspberry-pi/2002251.htm)
-[] USB Sticks & Backups
-[x] reduce [Memory Split to 16 MB](https://www.elektronik-kompendium.de/sites/raspberry-pi/2002121.htm)
-[] [disable swapping](https://www.elektronik-kompendium.de/sites/raspberry-pi/2002131.htm)
-[] [restrict root](https://www.elektronik-kompendium.de/sites/raspberry-pi/2002231.htm)
-[x] [reduce size of image](https://www.elektronik-kompendium.de/sites/raspberry-pi/2002111.htm)
+* USB Sticks & Backups
+* reduce [Memory Split to 16 MB](https://www.elektronik-kompendium.de/sites/raspberry-pi/2002121.htm)
+* [disable swapping](https://www.elektronik-kompendium.de/sites/raspberry-pi/2002131.htm)
+* [restrict root](https://www.elektronik-kompendium.de/sites/raspberry-pi/2002231.htm)
+* [reduce size of image](https://www.elektronik-kompendium.de/sites/raspberry-pi/2002111.htm)
 ### setup [log2ram](https://github.com/azlux/log2ram)
 `curl -Lo log2ram.tar.gz https://github.com/azlux/log2ram/archive/master.tar.gz
 tar xf log2ram.tar.gz
@@ -27,13 +27,14 @@ cd ..
 rm -r log2ram-master`
 
 
-## [Security settings](https://github.com/imthenachoman/How-To-Secure-A-Linux-Server) or [Elektronik Kompendiums Guide](https://www.elektronik-kompendium.de/sites/raspberry-pi/2002251.htm) or [Thomas Krenn](https://www.thomas-krenn.com/de/wiki/Absicherung_eines_Debian_Servers)
-1. SSH
-  1.1 use Keys
-  1.2 allowGroup
-  1.3 Change Port to 22722
-2. [Automatic Upgrades](https://www.elektronik-kompendium.de/sites/raspberry-pi/2002101.htm)
-3. 
+## [Security settings](https://github.com/imthenachoman/How-To-Secure-A-Linux-Server) or [Elektronik Kompendiums Guide](https://www.elektronik-kompendium.de/sites/raspberry-pi/2002251.htm) or 
+* [Automatic Upgrades](https://www.elektronik-kompendium.de/sites/raspberry-pi/2002101.htm)
+* useradd lucas && passwd lucas && usermod -aG sudo lucas
+[] Go on From here :)
+* ssh
+	* allowGroup
+	* Change Port to 22722
+ 
 
 ### [fail2ban](http://kamilslab.com/2016/12/11/how-to-install-fail2ban-on-the-raspberry-pi/)
 
@@ -102,3 +103,4 @@ PersistentKeepalive = 60
 * [Wireguard with PiHole DNS](https://www.reddit.com/r/pihole/comments/bnihyz/guide_how_to_install_wireguard_on_a_raspberry_pi/)
 * [wireguard](https://github.com/pirate/wireguard-docs)
 * [PiHole Installation from Scratch](https://www.myhelpfulguides.com/2018/07/15/install-pi-hole-raspbian-lite/)
+* [Thomas Krenn - Securing a Debian Server](https://www.thomas-krenn.com/de/wiki/Absicherung_eines_Debian_Servers)
