@@ -19,12 +19,12 @@
 * [restrict root](https://www.elektronik-kompendium.de/sites/raspberry-pi/2002231.htm)
 * [reduce size of image](https://www.elektronik-kompendium.de/sites/raspberry-pi/2002111.htm)
 ### setup [log2ram](https://github.com/azlux/log2ram)
-`curl -Lo log2ram.tar.gz https://github.com/azlux/log2ram/archive/master.tar.gz
-tar xf log2ram.tar.gz
-cd log2ram-master
-chmod +x install.sh && sudo ./install.sh
-cd ..
-rm -r log2ram-master`
+`curl -Lo log2ram.tar.gz https://github.com/azlux/log2ram/archive/master.tar.gz  
+tar xf log2ram.tar.gz  
+cd log2ram-master  
+chmod +x install.sh && sudo ./install.sh  
+cd ..  
+rm -r log2ram-master`  
 
 
 ## [Security settings](https://github.com/imthenachoman/How-To-Secure-A-Linux-Server) or [Elektronik Kompendiums Guide](https://www.elektronik-kompendium.de/sites/raspberry-pi/2002251.htm) or 
