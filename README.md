@@ -31,73 +31,91 @@ rm -r log2ram-master`
 
 ## [Security settings](https://github.com/imthenachoman/How-To-Secure-A-Linux-Server)
 * [Securing SSH](https://www.elektronik-kompendium.de/sites/raspberry-pi/2006101.htm)
-	* PermitRootLogin no, AllowGropus ssh, 
-~* [fail2ban](http://kamilslab.com/2016/12/11/how-to-install-fail2ban-on-the-raspberry-pi/)~
-
-# PiHole Setup
-### [Hostnames](https://discourse.pi-hole.net/t/howto-using-pi-hole-as-lan-dns-server/533)
-### [PiHole+Unbound](https://medium.com/@puhuresi/how-to-install-pi-hole-and-unbound-a-beginners-guide-285456141ed3)
-### [Extend Blocklists](https://www.reddit.com/r/pihole/comments/dwgb4p/introducing_the/)
-### Enable IPv6
-* [1st source](https://unix.stackexchange.com/questions/449412/how-to-get-pi-hole-to-work-with-ipv6)
-* [2nd](https://adminforge.de/dns/pi-hole-ipv6-und-die-fritzbox/)
-### [Enable DHCP](https://discourse.pi-hole.net/t/how-do-i-use-pi-holes-built-in-dhcp-server-and-why-would-i-want-to/3026)
-### [Setup local domain](http://blog.centurio.net/2018/10/28/howto-setup-local-dns-domains-and-adresses-in-pihole/)
-* [other strategy](https://www.howtogeek.com/167190/how-and-why-to-assign-the-.local-domain-to-your-raspberry-pi/)
-### [WPAD Catching](https://www.mielke.de/blog/Was-man-mit-dem-Pi-hole-noch-so-machen-kann--494/)
+	* PermitRootLogin no, AllowGropus ssh  
+* ~[fail2ban](http://kamilslab.com/2016/12/11/how-to-install-fail2ban-on-the-raspberry-pi/)~
 
 # [Wireguard Setup](https://github.com/adrianmihalko/raspberrypiwireguard/blob/master/README.md)
 ## Server side
 * Install, enable forwarding, setup iptables
 * wg genkey, wg pubkey
   * wg genkey | tee server_privatekey | wg pubkey > server_publickey
-* /etc/wireguard/wg0.conf
-
-```
+* sudo vim /etc/wireguard/wg0.conf
+`
 [Interface]
 Address = 192.168.99.1/24
 ListenPort = 51820
 DNS = 192.168.1.5
-PrivateKey = 4FJKvmQNFV1zLvgEAy5r5XNiKhoE++9flJRXDCYGz18=
-
+PrivateKey = ...
 PostUp = iptables -A FORWARD -i %i -j ACCEPT; iptables -A FORWARD -o %i -j ACCEPT; iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE
 PostDown = iptables -D FORWARD -i %i -j ACCEPT; iptables -D FORWARD -o %i -j ACCEPT; iptables -t nat -D POSTROUTING -o eth0 -j MASQUERADE
 
 [Peer]
 /# Client1 - Smartphone
-PublicKey = ULtGEIkmSFOBC1FCs7BJ/Ffa6V1ea229p6SVK733bxk=
+PublicKey = ...
 AllowedIPs = 192.168.99.2/32
 PersistentKeepalive = 60
 
 [Peer]
 /# Client2 - NextCloud
-PublicKey = xf7+NxP2J2hYPHVrd33bH6mVdmSf1naHdj6fxGhUAAs=
+PublicKey = ...
 AllowedIPs = 192.168.99.3/32
 PersistentKeepalive = 60
-```
-* wg-quick up /etc/wireguard/wg0.conf
+`
+* sudo wg-quick up wg0
 
 ## Client side (e.g. NC)
 * Install
 * on Server: wg genkey | tee peer1_privatekey | wg pubkey > peer1_publickey
-* /etc/wireguard/wg0.conf
-
-```
+* sudo vim /etc/wireguard/wg0.conf
+`
 [Interface]
 Address = 192.168.99.3/24
-PrivateKey = cP4lnTtKU+oH0M/+41eCDxny3qL96r07f630erbE4kg=
+PrivateKey = ...
 
 [Peer]
 Endpoint = kuh.duckdns.org:51820
-PublicKey = kSSzr4V6WzkXoMzaatdMKYSDMkfoFzCTdzAIMdkqyhs=
+PublicKey = ...
 AllowedIPs = 192.168.99.0/24, 192.168.1.0/24
 PersistentKeepalive = 60
-```
+`
 
-## More Sources:
-* [Wireguard on the Go](https://www.reddit.com/r/pihole/comments/bl4ka8/guide_pihole_on_the_go_with_wireguard/)
-* [Wireguard with PiHole DNS](https://www.reddit.com/r/pihole/comments/bnihyz/guide_how_to_install_wireguard_on_a_raspberry_pi/)
-* [wireguard](https://github.com/pirate/wireguard-docs)
+## Last Steps
+`systemctl enable wg-quick@wg0
+chown -R root:root /etc/wireguard/
+chmod -R og-rwx /etc/wireguard/*`
+
+
+# PiHole
+## Setup w. Docker, Portainer and Unbound
+* Install Portainer, pull Pihole image and run in [Docker](https://homenetworkguy.com/how-to/install-pihole-on-raspberry-pi-with-docker-and-portainer/)
+* Install [Unbound in Docker](https://www.reddit.com/r/pihole/comments/clvgik/pihole_unbound_in_docker_on_the_same_pi/)
+
+## Miscellaneous
+* [Extend Blocklists](https://www.reddit.com/r/pihole/comments/dwgb4p/introducing_the/)
+* [Setup local domain](http://blog.centurio.net/2018/10/28/howto-setup-local-dns-domains-and-adresses-in-pihole/)
+* [other strategy](https://www.howtogeek.com/167190/how-and-why-to-assign-the-.local-domain-to-your-raspberry-pi/)
+* [Enable DHCP](https://discourse.pi-hole.net/t/how-do-i-use-pi-holes-built-in-dhcp-server-and-why-would-i-want-to/3026)
+* [WPAD Catching](https://www.mielke.de/blog/Was-man-mit-dem-Pi-hole-noch-so-machen-kann--494/)
+* [Hostnames](https://discourse.pi-hole.net/t/howto-using-pi-hole-as-lan-dns-server/533)
+* [Enable IPv6 1](https://unix.stackexchange.com/questions/449412/how-to-get-pi-hole-to-work-with-ipv6)
+* [Enable IPv6 2](https://adminforge.de/dns/pi-hole-ipv6-und-die-fritzbox/)
+
+# More Sources:
+## Basics
 * [PiHole Installation from Scratch](https://www.myhelpfulguides.com/2018/07/15/install-pi-hole-raspbian-lite/)
 * [Thomas Krenn - Securing a Debian Server](https://www.thomas-krenn.com/de/wiki/Absicherung_eines_Debian_Servers)
-* [24/7 Configuration](https://www.elektronik-kompendium.de/sites/raspberry-pi/2002251.htm)<
+* [24/7 Configuration](https://www.elektronik-kompendium.de/sites/raspberry-pi/2002251.htm)
+* [PiHole+Unbound](https://medium.com/@puhuresi/how-to-install-pi-hole-and-unbound-a-beginners-guide-285456141ed3)
+
+## Wireguard
+* [Wireguard on the Go](https://www.reddit.com/r/pihole/comments/bl4ka8/guide_pihole_on_the_go_with_wireguard/)
+* [Wireguard with PiHole DNS](https://www.reddit.com/r/pihole/comments/bnihyz/guide_how_to_install_wireguard_on_a_raspberry_pi/)
+* [Wireguard](https://github.com/pirate/wireguard-docs)
+
+## Pihole, Unbound & Docker 
+* [More on PiHole Docker](https://github.com/pi-hole/docker-pi-hole)
+* [PiHole Docker @ DockerHub](https://hub.docker.com/r/pihole/pihole)
+* [PiHole Docker DHCP Issues](https://docs.pi-hole.net/docker/DHCP/)
+* [Pihole + Unbound in Docker - bad?](https://github.com/chriscrowe/docker-pihole-unbound)
+* [Pihole + Unbound in Docker Part 1](https://jsparkes.com/Homelab-Part-1-PiHole/)
+* [Official Securing Guide](https://www.raspberrypi.org/documentation/configuration/security.md)
