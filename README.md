@@ -1,5 +1,5 @@
 # Raspi Setup Steps
-## Preparation
+## [Preparation](https://www.myhelpfulguides.com/2018/07/15/install-pi-hole-raspbian-lite/)
 * Buy Pi
 * prepare SD Card
 * enable SSH by creating "ssh" file in root
