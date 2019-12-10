@@ -1,23 +1,26 @@
 # Raspi Setup Steps
-## [Preparation](https://www.myhelpfulguides.com/2018/07/15/install-pi-hole-raspbian-lite/)
-* Buy Pi
-* prepare SD Card
-* enable SSH by creating "ssh" file in root
-## Configuration
-* change PW
+## [Preparation]
+* Buy Pi, Case, HDMI- & Power Cable
+* [prepare SD Card](https://www.myhelpfulguides.com/2018/07/15/install-pi-hole-raspbian-lite/)
+* connect keyboard, display & power
+
+## Configuration 1
+* [Basic Server Configuration](https://www.elektronik-kompendium.de/sites/raspberry-pi/2007031.htm)
+	* sudo raspi-config: pw, hostname, wifi, keyboard, language, [memory split](https://www.elektronik-kompendium.de/sites/raspberry-pi/2002121.htm), expand filesystem
 * setup [static IP](https://www.elektronik-kompendium.de/sites/raspberry-pi/1912151.htm)
 	* sudo vi /etc/dhcpcd.conf
 	* edit `interface eth0` accordingly
-* sudo apt-get update -y && sudo apt-get upgrade -y
-* sudo apt-get install wget bash-utils bash-completion vim git speedtest-cli tmux
-* sudo raspi-config
-	* change to "boot into cli"
-### [24/7 Configuration](https://www.elektronik-kompendium.de/sites/raspberry-pi/2002251.htm)
-* USB Sticks & Backups
-* reduce [Memory Split to 16 MB](https://www.elektronik-kompendium.de/sites/raspberry-pi/2002121.htm)
+	* shutdown, move to ethernet cable and start
+	
+## Configuration 2
 * [disable swapping](https://www.elektronik-kompendium.de/sites/raspberry-pi/2002131.htm)
-* [restrict root](https://www.elektronik-kompendium.de/sites/raspberry-pi/2002231.htm)
-* [reduce size of image](https://www.elektronik-kompendium.de/sites/raspberry-pi/2002111.htm)
+* [setup user](https://www.elektronik-kompendium.de/sites/raspberry-pi/2007031.htm)
+* [restrict root & pi](https://www.elektronik-kompendium.de/sites/raspberry-pi/2002231.htm)
+* sudo apt-get update -y && sudo apt-get upgrade -y && sudo pat-get dist-upgrade -y
+* [shrink os](https://www.elektronik-kompendium.de/sites/raspberry-pi/2002111.htm) 
+* [Auto-update](https://www.elektronik-kompendium.de/sites/raspberry-pi/2002101.htm)
+* sudo apt-get install bash-completion vim git speedtest-cli tmux
+
 ### setup [log2ram](https://github.com/azlux/log2ram)
 `curl -Lo log2ram.tar.gz https://github.com/azlux/log2ram/archive/master.tar.gz  
 tar xf log2ram.tar.gz  
@@ -26,17 +29,10 @@ chmod +x install.sh && sudo ./install.sh
 cd ..  
 rm -r log2ram-master`  
 
-
-## [Security settings](https://github.com/imthenachoman/How-To-Secure-A-Linux-Server) or [Elektronik Kompendiums Guide](https://www.elektronik-kompendium.de/sites/raspberry-pi/2002251.htm) or 
-* [Automatic Upgrades](https://www.elektronik-kompendium.de/sites/raspberry-pi/2002101.htm)
-* useradd lucas && passwd lucas && usermod -aG sudo lucas
-[] Go on From here :)
-* ssh
-	* allowGroup
-	* Change Port to 22722
- 
-
-### [fail2ban](http://kamilslab.com/2016/12/11/how-to-install-fail2ban-on-the-raspberry-pi/)
+## [Security settings](https://github.com/imthenachoman/How-To-Secure-A-Linux-Server)
+* [Securing SSH](https://www.elektronik-kompendium.de/sites/raspberry-pi/2006101.htm)
+	* PermitRootLogin no, AllowGropus ssh, 
+~* [fail2ban](http://kamilslab.com/2016/12/11/how-to-install-fail2ban-on-the-raspberry-pi/)~
 
 # PiHole Setup
 ### [Hostnames](https://discourse.pi-hole.net/t/howto-using-pi-hole-as-lan-dns-server/533)
@@ -104,3 +100,4 @@ PersistentKeepalive = 60
 * [wireguard](https://github.com/pirate/wireguard-docs)
 * [PiHole Installation from Scratch](https://www.myhelpfulguides.com/2018/07/15/install-pi-hole-raspbian-lite/)
 * [Thomas Krenn - Securing a Debian Server](https://www.thomas-krenn.com/de/wiki/Absicherung_eines_Debian_Servers)
+* [24/7 Configuration](https://www.elektronik-kompendium.de/sites/raspberry-pi/2002251.htm)<
