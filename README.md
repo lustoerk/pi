@@ -29,11 +29,22 @@ chmod +x install.sh && sudo ./install.sh
 cd ..  
 rm -r log2ram-master`  
 
-## [Security settings](https://github.com/imthenachoman/How-To-Secure-A-Linux-Server)
+## Security Settings
+* Install UFW and configure [accordingly](https://www.reddit.com/r/pihole/comments/bl4ka8/guide_pihole_on_the_go_with_wireguard/)
+	* apt install ufw
+	* sudo ufw allow 22
+	* sudo ufw allow from 192.168.1.0/24
+	* sudo ufw allow from 192.168.99.0/24
+	* sudo ufw deny 80/any
+	* sudo ufw deny 53/any
+	* sudo ufw enable	
+
 * [Securing SSH](https://www.elektronik-kompendium.de/sites/raspberry-pi/2006101.htm)
 	* PermitRootLogin no, AllowGropus ssh  
-* ~[fail2ban](http://kamilslab.com/2016/12/11/how-to-install-fail2ban-on-the-raspberry-pi/)~
-
+* [Fine Tuning](https://github.com/imthenachoman/How-To-Secure-A-Linux-Server)
+	* [fail2ban](http://kamilslab.com/2016/12/11/how-to-install-fail2ban-on-the-raspberry-pi/)
+	* [PSAD](https://gist.github.com/netson/c45b2dc4e835761fbccc)
+	
 # [Wireguard Setup](https://github.com/adrianmihalko/raspberrypiwireguard/blob/master/README.md)
 ## Server side
 * Install, enable forwarding, setup iptables
@@ -88,7 +99,7 @@ chmod -R og-rwx /etc/wireguard/*`
 # PiHole
 ## Setup w. Docker, Portainer and Unbound
 * Install Portainer, pull Pihole image and run in [Docker](https://homenetworkguy.com/how-to/install-pihole-on-raspberry-pi-with-docker-and-portainer/)
-* Install [Unbound in Docker](https://www.reddit.com/r/pihole/comments/clvgik/pihole_unbound_in_docker_on_the_same_pi/)
+* Install [Unbound in Docker](https://jsparkes.com/Homelab-Part-1-PiHole/)
 
 ## Miscellaneous
 * [Extend Blocklists](https://www.reddit.com/r/pihole/comments/dwgb4p/introducing_the/)
@@ -106,6 +117,7 @@ chmod -R og-rwx /etc/wireguard/*`
 * [Thomas Krenn - Securing a Debian Server](https://www.thomas-krenn.com/de/wiki/Absicherung_eines_Debian_Servers)
 * [24/7 Configuration](https://www.elektronik-kompendium.de/sites/raspberry-pi/2002251.htm)
 * [PiHole+Unbound](https://medium.com/@puhuresi/how-to-install-pi-hole-and-unbound-a-beginners-guide-285456141ed3)
+* [More on Fail2Ban](https://www.digitalocean.com/community/tutorials/how-fail2ban-works-to-protect-services-on-a-linux-server)
 
 ## Wireguard
 * [Wireguard on the Go](https://www.reddit.com/r/pihole/comments/bl4ka8/guide_pihole_on_the_go_with_wireguard/)
@@ -117,5 +129,4 @@ chmod -R og-rwx /etc/wireguard/*`
 * [PiHole Docker @ DockerHub](https://hub.docker.com/r/pihole/pihole)
 * [PiHole Docker DHCP Issues](https://docs.pi-hole.net/docker/DHCP/)
 * [Pihole + Unbound in Docker - bad?](https://github.com/chriscrowe/docker-pihole-unbound)
-* [Pihole + Unbound in Docker Part 1](https://jsparkes.com/Homelab-Part-1-PiHole/)
 * [Official Securing Guide](https://www.raspberrypi.org/documentation/configuration/security.md)
