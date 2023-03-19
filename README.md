@@ -111,6 +111,17 @@ chmod -R og-rwx /etc/wireguard/*`
 * [Enable IPv6 1](https://unix.stackexchange.com/questions/449412/how-to-get-pi-hole-to-work-with-ipv6)
 * [Enable IPv6 2](https://adminforge.de/dns/pi-hole-ipv6-und-die-fritzbox/)
 
+## Upgrading
+
+### Portainer
+* `docker stop portainer && docker rm portainer`
+* `docker pull portainer/portainer-ce:latest`
+* `docker run -d -p 9443:9443 --name=portainer --restart=always -v /var/run/docker.sock:/var/run/docker.sock -v portainer_data:/data portainer/portainer-ce:latest`
+
+### PiHole
+* Login to portainer: 192.168.1.5.9443
+* "Recreate" on the pihole container and pull latest image
+
 # More Sources:
 ## Basics
 * [PiHole Installation from Scratch](https://www.myhelpfulguides.com/2018/07/15/install-pi-hole-raspbian-lite/)
