@@ -1,144 +1,71 @@
-# Raspi Setup Steps
-## [Preparation]
-* Buy Pi, Case, HDMI- & Power Cable
-* [prepare SD Card](https://www.myhelpfulguides.com/2018/07/15/install-pi-hole-raspbian-lite/)
-* connect keyboard, display & power
+# Raspberry Pi Network Services
 
-## Configuration 1
-* [Basic Server Configuration](https://www.elektronik-kompendium.de/sites/raspberry-pi/2007031.htm)
-	* sudo raspi-config: pw, hostname, wifi, keyboard, language, [memory split](https://www.elektronik-kompendium.de/sites/raspberry-pi/2002121.htm), expand filesystem
-* setup [static IP](https://www.elektronik-kompendium.de/sites/raspberry-pi/1912151.htm)
-	* sudo vi /etc/dhcpcd.conf
-	* edit `interface eth0` accordingly
-	* shutdown, move to ethernet cable and start
-	
-## Configuration 2
-* [disable swapping](https://www.elektronik-kompendium.de/sites/raspberry-pi/2002131.htm)
-* [setup user](https://www.elektronik-kompendium.de/sites/raspberry-pi/2007031.htm)
-* [restrict root & pi](https://www.elektronik-kompendium.de/sites/raspberry-pi/2002231.htm)
-* sudo apt-get update -y && sudo apt-get upgrade -y && sudo pat-get dist-upgrade -y
-* [shrink os](https://www.elektronik-kompendium.de/sites/raspberry-pi/2002111.htm) 
-* [Auto-update](https://www.elektronik-kompendium.de/sites/raspberry-pi/2002101.htm)
-* sudo apt-get install bash-completion vim git speedtest-cli tmux
+_Last update: 2025-09-22_
 
-### setup [log2ram](https://github.com/azlux/log2ram)
-`curl -Lo log2ram.tar.gz https://github.com/azlux/log2ram/archive/master.tar.gz  
-tar xf log2ram.tar.gz  
-cd log2ram-master  
-chmod +x install.sh && sudo ./install.sh  
-cd ..  
-rm -r log2ram-master`  
+## Current Overview
+- Role: Home DNS ad-blocker and recursive resolver for the LAN
+- Hardware: Raspberry Pi 4 Model B Rev 1.1
+- OS: Debian GNU/Linux 11 (bullseye) 64-bit; kernel 6.1.21-v8+
+- Hostname: `pi`
+- Network: Static IP `192.168.1.5/24` on `eth0` via `/etc/dhcpcd.conf`; gateway `192.168.1.1`; local DNS loopback `127.0.0.1`
+- Access: `ssh admin@192.168.1.5` (key-based authentication; host key refreshed 2025-09-22)
 
-## Security Settings
-* Install UFW and configure [accordingly](https://www.reddit.com/r/pihole/comments/bl4ka8/guide_pihole_on_the_go_with_wireguard/)
-	* apt install ufw
-	* sudo ufw allow 22
-	* sudo ufw allow from 192.168.1.0/24
-	* sudo ufw allow from 192.168.99.0/24
-	* sudo ufw deny 80/any
-	* sudo ufw deny 53/any
-	* sudo ufw enable	
+## Services
+### Pi-hole
+- Installed via the `pihole-meta` package; running directly on the host (Docker not present)
+- Versions (`pihole -v`): Core v6.1.4, Web v6.2.1, FTL v6.2.3
+- Service `pihole-FTL.service` enabled and active (`/etc/systemd/system/pihole-FTL.service`)
+- Upstream resolvers defined in `/etc/pihole/pihole.toml` as `127.0.0.1#5335` and `::1#5335` (Unbound)
+- DNSSEC, EDNS Client Subnet, ESNI blocking, and CNAME deep inspection enabled
+- DHCP is done by the FritzBox at `192.168.1.1`
+- Local domain set to `lan`; reverse lookups for `192.168.1.0/24` delegated to `192.168.1.1 (fritz.box)`
+- `pihole status` reports blocking enabled. Web UI reachable on http://192.168.1.5/admin and https://192.168.1.5:8443 (certificate at `/etc/pihole/tls.pem`)
+- Key files: `/etc/pihole/pihole.toml`, `/var/log/pihole/*`, `/etc/systemd/system/pihole-FTL.service`
 
-* [Securing SSH](https://www.elektronik-kompendium.de/sites/raspberry-pi/2006101.htm)
-	* PermitRootLogin no, AllowGropus ssh  
-* [Fine Tuning](https://github.com/imthenachoman/How-To-Secure-A-Linux-Server)
-	* [fail2ban](http://kamilslab.com/2016/12/11/how-to-install-fail2ban-on-the-raspberry-pi/)
-	* [PSAD](https://gist.github.com/netson/c45b2dc4e835761fbccc)
-	
-# [Wireguard Setup](https://github.com/adrianmihalko/raspberrypiwireguard/blob/master/README.md)
-## Server side
-* Install, enable forwarding, setup iptables
-* wg genkey, wg pubkey
-  * wg genkey | tee server_privatekey | wg pubkey > server_publickey
-* sudo vim /etc/wireguard/wg0.conf
-`
-[Interface]
-Address = 192.168.99.1/24
-ListenPort = 51820
-DNS = 192.168.1.5
-PrivateKey = ...
-PostUp = iptables -A FORWARD -i %i -j ACCEPT; iptables -A FORWARD -o %i -j ACCEPT; iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE
-PostDown = iptables -D FORWARD -i %i -j ACCEPT; iptables -D FORWARD -o %i -j ACCEPT; iptables -t nat -D POSTROUTING -o eth0 -j MASQUERADE
+### Unbound
+- Package version 1.13.1 (`unbound 1.13.1-1+deb11u5`); binary at `/usr/sbin/unbound`.
+- Service `unbound.service` enabled and running; listens on localhost port 5335.
+- Pi-hole specific config stored in `/etc/unbound/unbound.conf.d/pi-hole.conf` (loopback interfaces, DNSSEC hardening, private-address filters, EDNS buffer set to 1232).
+- Root trust anchor maintained via `/var/lib/unbound/root.key` through systemd helpers.
 
-[Peer]
-/# Client1 - Smartphone
-PublicKey = ...
-AllowedIPs = 192.168.99.2/32
-PersistentKeepalive = 60
+### Other Tooling
+- Docker/Portainer, WireGuard, Fail2ban, and Log2RAM are not installed at present.
+- No other network services detected; revisit if additional tooling is added later.
 
-[Peer]
-/# Client2 - NextCloud
-PublicKey = ...
-AllowedIPs = 192.168.99.3/32
-PersistentKeepalive = 60
-`
-* sudo wg-quick up wg0
+### Firewall (UFW)
+- Managed by `/usr/sbin/ufw`; configured using `scripts/configure_ufw.sh` (run with `sudo bash scripts/configure_ufw.sh`).
+- Default policy: deny inbound, allow outbound; logging enabled (low).
+- Allowed LAN ingress:
+  - IPv4 `192.168.1.0/24`: SSH (`22/tcp`), DNS (`53/tcp,udp`), Pi-hole UI (`80/tcp`, `8443/tcp`).
+  - IPv6 `/64` prefixes detected on `eth0` (currently `fdc4:edf6:c7c5:0::/64` ULA and `2003:ef:2f2f:c600::/64` global) with identical allowances.
+- Re-run the script after prefix changes or topology updates; verify with `sudo ufw status verbose`.
 
-## Client side (e.g. NC)
-* Install
-* on Server: wg genkey | tee peer1_privatekey | wg pubkey > peer1_publickey
-* sudo vim /etc/wireguard/wg0.conf
-`
-[Interface]
-Address = 192.168.99.3/24
-PrivateKey = ...
+## Requirements & Access
+- SSH: `ssh admin@192.168.1.5` using your `~/.ssh/id_rsa` key. Ensure the host key fingerprint matches (`ssh-keygen -F 192.168.1.5`).
+- System maintenance:
+  - OS/Unbound: `sudo apt update && sudo apt upgrade`.
+  - Pi-hole: `pihole -up`.
+  - Service control: `sudo systemctl restart pihole-FTL` or `sudo systemctl restart unbound` when applying config changes.
+- Backups: Manual Pi-hole exports available (Teleporter ZIP, e.g., `pi-hole_pi_teleporter_2025-09-10_22-44-33_CEST.zip`). Automations not documented.
 
-[Peer]
-Endpoint = kuh.duckdns.org:51820
-PublicKey = ...
-AllowedIPs = 192.168.99.0/24, 192.168.1.0/24
-PersistentKeepalive = 60
-`
+## Notable Configuration Files
+- `/etc/dhcpcd.conf` – static IP, gateway, and DNS loopback configuration.
+- `/etc/pihole/pihole.toml` – Pi-hole runtime configuration (changes annotated with `### CHANGED`).
+- `/etc/unbound/unbound.conf.d/pi-hole.conf` – recursive resolver settings used by Pi-hole.
+- `/etc/systemd/system/pihole-FTL.service` – Pi-hole service definition.
+- `/lib/systemd/system/unbound.service` – Unbound service definition.
 
-## Last Steps
-`systemctl enable wg-quick@wg0
-chown -R root:root /etc/wireguard/
-chmod -R og-rwx /etc/wireguard/*`
+## Items To Clarify / Capture Later
+- Decide on firewall and intrusion prevention strategy (UFW, Fail2ban, PSAD, etc.).
+- Define regular backup and restore process (Teleporter schedule, config snapshots, SD card cloning).
+- Record hardware maintenance details (SD card size/age, power supply, cooling, spare parts).
+- Note any automation for gravity updates (`pihole -g`) or OS unattended upgrades if enabled in future.
 
-
-# PiHole
-## Setup w. Docker, Portainer and Unbound
-* Install Portainer, pull Pihole image and run in [Docker](https://homenetworkguy.com/how-to/install-pihole-on-raspberry-pi-with-docker-and-portainer/)
-* Install [Unbound in Docker](https://jsparkes.com/Homelab-Part-1-PiHole/)
-
-## Miscellaneous
-* [Extend Blocklists](https://www.reddit.com/r/pihole/comments/dwgb4p/introducing_the/)
-* [Setup local domain](http://blog.centurio.net/2018/10/28/howto-setup-local-dns-domains-and-adresses-in-pihole/)
-* [other strategy](https://www.howtogeek.com/167190/how-and-why-to-assign-the-.local-domain-to-your-raspberry-pi/)
-* [Enable DHCP](https://discourse.pi-hole.net/t/how-do-i-use-pi-holes-built-in-dhcp-server-and-why-would-i-want-to/3026)
-* [WPAD Catching](https://www.mielke.de/blog/Was-man-mit-dem-Pi-hole-noch-so-machen-kann--494/)
-* [Hostnames](https://discourse.pi-hole.net/t/howto-using-pi-hole-as-lan-dns-server/533)
-* [Enable IPv6 1](https://unix.stackexchange.com/questions/449412/how-to-get-pi-hole-to-work-with-ipv6)
-* [Enable IPv6 2](https://adminforge.de/dns/pi-hole-ipv6-und-die-fritzbox/)
-
-## Upgrading
-
-### Portainer
-* `docker stop portainer && docker rm portainer`
-* `docker pull portainer/portainer-ce:latest`
-* `docker run -d -p 9443:9443 --name=portainer --restart=always -v /var/run/docker.sock:/var/run/docker.sock -v portainer_data:/data portainer/portainer-ce:latest`
-
-### PiHole
-* Login to portainer: 192.168.1.5.9443
-* "Recreate" on the pihole container and pull latest image
-
-# More Sources:
-## Basics
-* [PiHole Installation from Scratch](https://www.myhelpfulguides.com/2018/07/15/install-pi-hole-raspbian-lite/)
-* [Thomas Krenn - Securing a Debian Server](https://www.thomas-krenn.com/de/wiki/Absicherung_eines_Debian_Servers)
-* [24/7 Configuration](https://www.elektronik-kompendium.de/sites/raspberry-pi/2002251.htm)
-* [PiHole+Unbound](https://medium.com/@puhuresi/how-to-install-pi-hole-and-unbound-a-beginners-guide-285456141ed3)
-* [More on Fail2Ban](https://www.digitalocean.com/community/tutorials/how-fail2ban-works-to-protect-services-on-a-linux-server)
-* [Fixing Performance Issues](https://pi-hole.net/2018/02/02/why-some-pages-load-slow-when-using-pi-hole-and-how-to-fix-it/)
-
-## Wireguard
-* [Wireguard on the Go](https://www.reddit.com/r/pihole/comments/bl4ka8/guide_pihole_on_the_go_with_wireguard/)
-* [Wireguard with PiHole DNS](https://www.reddit.com/r/pihole/comments/bnihyz/guide_how_to_install_wireguard_on_a_raspberry_pi/)
-* [Wireguard](https://github.com/pirate/wireguard-docs)
-
-## Pihole, Unbound & Docker 
-* [More on PiHole Docker](https://github.com/pi-hole/docker-pi-hole)
-* [PiHole Docker @ DockerHub](https://hub.docker.com/r/pihole/pihole)
-* [PiHole Docker DHCP Issues](https://docs.pi-hole.net/docker/DHCP/)
-* [Pihole + Unbound in Docker - bad?](https://github.com/chriscrowe/docker-pihole-unbound)
-* [Official Securing Guide](https://www.raspberrypi.org/documentation/configuration/security.md)
+## Legacy References
+Curated resources from earlier notes that remain helpful:
+- Pi-hole + Unbound walkthrough: https://medium.com/@puhuresi/how-to-install-pi-hole-and-unbound-a-beginners-guide-285456141ed3
+- Pi-hole and LAN hostname guidance: https://discourse.pi-hole.net/t/howto-using-pi-hole-as-lan-dns-server/533
+- WireGuard on Raspberry Pi: https://github.com/adrianmihalko/raspberrypiwireguard/blob/master/README.md
+- Security hardening references: https://www.thomas-krenn.com/de/wiki/Absicherung_eines_Debian_Servers, https://github.com/imthenachoman/How-To-Secure-A-Linux-Server
+- IPv6 notes for Pi-hole + Fritz!Box: https://adminforge.de/dns/pi-hole-ipv6-und-die-fritzbox/
+- Pi-hole Docker documentation (for comparison if containerizing later): https://github.com/pi-hole/docker-pi-hole
