@@ -4,88 +4,130 @@ This file captures the current state of work for resuming between sessions. Upda
 
 ## Current Focus
 
-**Phase:** Validation Complete  
-**Status:** All implemented phases verified and fixed  
+**Phase:** 4 Complete → Phase 5 Ready  
+**Status:** All Phase 4 tasks finished, phases archived, documentation updated  
 **Date:** 2026-03-04
 
-## Validation Summary
+## Session Summary
 
-### ✅ Completed Verification
+### Completed This Session
 
-| Component | Status | Notes |
-|-----------|--------|-------|
-| Ansible Infrastructure | ✅ Pass | Inventory valid, ping successful, syntax OK |
-| Pi-hole Role (P2-01) | ✅ Idempotent | Service active, blocking functional |
-| Unbound Role (P2-00) | ✅ Idempotent | DNS resolving properly |
-| SSH Hardening (P3-01) | ✅ Verified | passwordauthentication=no, permitrootlogin=no |
-| Fail2ban (P3-01) | ✅ Verified | Jail active |
-| UFW Rules (P3-01) | ✅ Verified | Rules configured for LAN |
-| Unattended Upgrades (P3-00) | ✅ Verified | Config deployed |
-| Service Notifications (P3-03) | ✅ Implemented | notify-failure service templates deployed |
-| Log2RAM (P4-01) | ✅ Fixed | Journal limited to 50M, service active |
+#### P4-02: SD Card Health Monitoring ✅
+- check_health.sh already had SD card monitoring (I/O stats, kernel errors)
+- Ansible task added to deploy check_health.sh via security role
+- Verified script runs successfully on Pi
 
-### 🔧 Issues Found & Fixed
+#### P4-03: Systemd Maintenance Timer ✅
+- Created `scripts/pi-maintenance.service` - runs update.sh monthly
+- Created `scripts/pi-maintenance.timer` - triggers first Sunday at 03:00
+- Added Ansible tasks to deploy units and enable timer
+- Timer verified active, next trigger: Sun 2026-04-05 03:14:30
 
-**Issue:** Log2RAM failing to start due to 1.9GB journal exceeding 128M allocation  
-**Solution:** Added journald size limit configuration (50M) with vacuum task  
-**Files Modified:**
-- `ansible/roles/security/tasks/main.yml` - Added journald drop-in config and vacuum
-- `ansible/roles/security/handlers/main.yml` - Added systemd-journald restart handler
+#### P4-04: Hardware Inventory ✅
+- Added comprehensive Hardware section to README.md
+- Documented board, RAM, SD card details, power supply, case
+- Added replacement parts list
+- Updated maintenance section to mention automated timer
 
-**Idempotency:** ✅ Full playbook now runs with `changed=0` on second execution
+#### Critical Fix: Log2RAM ✅
+- Fixed journal size issue (was 1.9GB, now 31.8M)
+- Added journald size limit (50M) to /etc/systemd/journald.conf.d/size-limit.conf
+- Full playbook idempotency verified (changed=0 on re-run)
 
-### 📋 Documentation Updates
+### Repository Cleanup
 
-**ROADMAP.md Updated:**
-- P1-02: `[x]` Done (playbook structure exists and verified)
-- P4-00: `[x]` Done (scripts deployed via Ansible)
-- P4-01: `[x]` Done (log2ram role complete and working)
+#### Archived to History
+- phase-2-core-dns/ (P2-00 to P2-03)
+- phase-3-security/ (P3-00 to P3-03)
+- phase-4-operational/ (P4-00 to P4-04)
 
-## Services Status
+#### Documentation Updates
+- **ROADMAP.md:** P4-00, P4-01, P4-02, P4-03 marked [x] Done/Ansible
+- **AGENTS.md:** Updated current state (Phases 0-4 complete)
+- **roadmap/README.md:** Phase 5 marked as current focus
+- **history/README.md:** Complete archive documentation
+- **SESSION_CONTEXT.md:** This file
+
+### Current System State
 
 All services verified active:
-```bash
-systemctl is-active pihole-FTL unbound ssh ufw fail2ban log2ram
-# Result: active active active active active active
 ```
+pihole-FTL     ✓ active
+unbound        ✓ active
+ssh            ✓ active
+ufw            ✓ active
+fail2ban       ✓ active
+log2ram        ✓ active (31.8M journal < 128M limit)
+pi-maintenance.timer ✓ active (next: Sun 2026-04-05)
+```
+
+### Git Status
+- All changes committed: `git commit -m "phase-4: Complete operational tooling..."`
+- 33 files changed, phases 2-4 archived
+- Repo ahead of origin/master by 11 commits
 
 ## Next Steps
 
-1. **Phase 4:** Complete remaining operational tasks:
-   - P4-02: SD card health monitoring
-   - P4-03: Systemd maintenance timer
-   - P4-04: Hardware inventory in README
+### Phase 5: DNS Tuning (Ready to start)
+1. **P5-00:** Blocklist expansion (OISD big + HaGeZi pro+)
+2. **P5-01:** Local DNS records for LAN devices (.hole domain)
+3. **P5-02:** Regex/wildcard deny filters
 
-2. **Phase 5:** DNS tuning (blocklist expansion, local DNS records)
+### Phase 6: Monitoring Stack
+- P6-00: Uptime Kuma dashboard
+- P6-01: Pi-hole stats (pihole-exporter + Prometheus + Grafana)
 
-3. **Phase 6+:** Monitoring stack and advanced security
+### Phase 7: Advanced Security
+- P7-00: CrowdSec
+- P7-01: SSH key rotation
+- P7-02: Port scan self-audit
 
-## Technical Notes
-
-- **Journald:** Now limited to 50M via `/etc/systemd/journald.conf.d/size-limit.conf`
-- **Log2RAM:** Active with 128M allocation, journal well within limits (31.8M)
-- **Idempotency:** Full playbook verified - runs cleanly with no changes on re-execution
-- **Ansible:** All roles (pihole, unbound, security) working correctly
+### Phase 8: Networking
+- P8-00: WireGuard VPN server
+- P8-01: Selective VPN routing via NordLynx
+- P8-02: SSD boot migration
 
 ## Quick Commands
 
 ```bash
-# Test connectivity
-ansible pi -m ping -i ansible/inventory.yml
+# Verify all services
+ssh admin@192.168.1.5 'sudo systemctl is-active pihole-FTL unbound ssh ufw fail2ban log2ram pi-maintenance.timer'
 
-# Dry-run check
+# Check maintenance timer
+ssh admin@192.168.1.5 'systemctl list-timers pi-maintenance.timer'
+
+# View maintenance logs
+ssh admin@192.168.1.5 'sudo journalctl -u pi-maintenance.service'
+
+# Run health check
+ssh admin@192.168.1.5 'bash ~/pi/scripts/check_health.sh'
+
+# Ansible dry-run
 ansible-playbook ansible/site.yml --check -i ansible/inventory.yml
 
-# Full run
+# Ansible apply
 ansible-playbook ansible/site.yml -i ansible/inventory.yml
-
-# Verify services
-ssh admin@192.168.1.5 'sudo systemctl is-active pihole-FTL unbound ssh ufw fail2ban log2ram'
 ```
+
+## Notes for Next Session
+
+- Infrastructure is solid and fully idempotent
+- All Phases 0-4 archived and documented
+- Phase 5 (DNS Tuning) is ready to start
+- Maintenance is now fully automated
+- Consider setting up ntfy.sh notifications for maintenance failures
 
 ---
 
 ## Session History (Reverse Chronological)
+
+### 2026-03-04 - Phase 4 Complete
+- Completed all P4 tasks (SD health, maintenance timer, hardware inventory)
+- Fixed log2ram journal size issue
+- Archived phases 2-4 to history/
+- Updated all documentation
+- Full playbook idempotency verified
+- All 7 services active
 
 ### 2026-03-04 - Validation & Fixes
 - Validated all implemented phases (1-3, partial 4)

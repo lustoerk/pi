@@ -2,7 +2,7 @@
 
 _Last updated: 2026-03-04_
 
-**Current State:** All tasks are planned but not yet executed. The Ansible directory structure has been initialized but no roles or playbooks exist yet. Execute tasks sequentially starting from Phase 1 (Phase 0 was manual setup, now archived in `history/`).
+**Current State:** Phases 0-4 are complete. The Pi is fully managed by Ansible with idempotent roles. Phases 1-4 are archived to `history/`. Phase 5 (DNS Tuning) is ready to start.
 
 Task files live in `roadmap/`. Each file is self-contained and LLM-executable.
 See `roadmap/README.md` for execution rules and conventions.
