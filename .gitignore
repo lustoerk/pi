@@ -1,0 +1,23 @@
+# Pi-hole exports & databases
+*.zip
+*.db
+*.db-shm
+*.db-wal
+
+# Certificates and keys
+*.pem
+*.key
+*.crt
+*.p12
+
+# Logs
+*.log
+
+# Temp files
+*.tmp
+*~
+.DS_Store
+
+# Claude session files
+.claude/
+session-context.md

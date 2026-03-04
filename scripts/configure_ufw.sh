@@ -2,7 +2,7 @@
 set -euo pipefail
 
 LAN_V4="192.168.1.0/24"
-PORTS_TCP_V4=(22 80 8443)
+PORTS_TCP_V4=(22 80 443)
 PORTS_UDP_V4=(53)
 
 # Helper: run commands only if available

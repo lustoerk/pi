@@ -1,11 +1,11 @@
 # Raspberry Pi Network Services
 
-_Last update: 2025-09-22_
+_Last update: 2026-03-04_
 
 ## Current Overview
 - Role: Home DNS ad-blocker and recursive resolver for the LAN
 - Hardware: Raspberry Pi 4 Model B Rev 1.1
-- OS: Debian GNU/Linux 11 (bullseye) 64-bit; kernel 6.1.21-v8+
+- OS: Debian GNU/Linux 12 (bookworm) 64-bit; kernel 6.1.21-v8+
 - Hostname: `pi`
 - Network: Static IP `192.168.1.5/24` on `eth0` via `/etc/dhcpcd.conf`; gateway `192.168.1.1`; local DNS loopback `127.0.0.1`
 - Access: `ssh admin@192.168.1.5` (key-based authentication; host key refreshed 2025-09-22)
@@ -13,40 +13,56 @@ _Last update: 2025-09-22_
 ## Services
 ### Pi-hole
 - Installed via the `pihole-meta` package; running directly on the host (Docker not present)
-- Versions (`pihole -v`): Core v6.1.4, Web v6.2.1, FTL v6.2.3
+- Versions (`pihole -v`): Core v6.4, Web v6.4.1, FTL v6.5
 - Service `pihole-FTL.service` enabled and active (`/etc/systemd/system/pihole-FTL.service`)
 - Upstream resolvers defined in `/etc/pihole/pihole.toml` as `127.0.0.1#5335` and `::1#5335` (Unbound)
 - DNSSEC, EDNS Client Subnet, ESNI blocking, and CNAME deep inspection enabled
 - DHCP is done by the FritzBox at `192.168.1.1`
-- Local domain set to `lan`; reverse lookups for `192.168.1.0/24` delegated to `192.168.1.1 (fritz.box)`
-- `pihole status` reports blocking enabled. Web UI reachable on http://192.168.1.5/admin and https://192.168.1.5:8443 (certificate at `/etc/pihole/tls.pem`)
+- Local domain set to `hole`; reverse lookups for `192.168.1.0/24` delegated to `192.168.1.1 (fritz.box)`
+- `pihole status` reports blocking enabled. Web UI: `http://pi.hole` (redirects to HTTPS) → `https://pi.hole/admin`; also reachable via `https://192.168.1.5/admin`
+- TLS: mkcert-issued cert at `/etc/pihole/tls.pem`; covers `pi.hole`, `pi.local`, `192.168.1.5`; valid until Jun 2028. `validity = 0` prevents Pi-hole from auto-regenerating it. Mac trust: run `mkcert -install` once. mkcert CA on Pi at `/usr/local/share/ca-certificates/mkcert-local-ca.crt`.
 - Key files: `/etc/pihole/pihole.toml`, `/var/log/pihole/*`, `/etc/systemd/system/pihole-FTL.service`
 
 ### Unbound
-- Package version 1.13.1 (`unbound 1.13.1-1+deb11u5`); binary at `/usr/sbin/unbound`.
+- Package version 1.17.1 (`unbound 1.17.1-2+deb12u4`); binary at `/usr/sbin/unbound`.
 - Service `unbound.service` enabled and running; listens on localhost port 5335.
 - Pi-hole specific config stored in `/etc/unbound/unbound.conf.d/pi-hole.conf` (loopback interfaces, DNSSEC hardening, private-address filters, EDNS buffer set to 1232).
 - Root trust anchor maintained via `/var/lib/unbound/root.key` through systemd helpers.
 
 ### Other Tooling
-- Docker/Portainer, WireGuard, Fail2ban, and Log2RAM are not installed at present.
-- No other network services detected; revisit if additional tooling is added later.
+- **Fail2ban** installed (`fail2ban` v0.11.2); SSH jail active — 3 failures in 10 min → 1h ban. Config: `/etc/fail2ban/jail.local`.
+- Docker/Portainer, WireGuard, and Log2RAM are not installed at present.
 
 ### Firewall (UFW)
 - Managed by `/usr/sbin/ufw`; configured using `scripts/configure_ufw.sh` (run with `sudo bash scripts/configure_ufw.sh`).
 - Default policy: deny inbound, allow outbound; logging enabled (low).
+- SSH hardened via `/etc/ssh/sshd_config.d/99-hardening.conf`: password auth disabled, `AllowUsers admin`, `PermitRootLogin no`, `LoginGraceTime 30`, `MaxAuthTries 3`.
 - Allowed LAN ingress:
-  - IPv4 `192.168.1.0/24`: SSH (`22/tcp`), DNS (`53/tcp,udp`), Pi-hole UI (`80/tcp`, `8443/tcp`).
+  - IPv4 `192.168.1.0/24`: SSH (`22/tcp`), DNS (`53/tcp,udp`), Pi-hole UI (`80/tcp`, `443/tcp`).
   - IPv6 `/64` prefixes detected on `eth0` (currently `fdc4:edf6:c7c5:0::/64` ULA and `2003:ef:2f2f:c600::/64` global) with identical allowances.
 - Re-run the script after prefix changes or topology updates; verify with `sudo ufw status verbose`.
 
 ## Requirements & Access
-- SSH: `ssh admin@192.168.1.5` using your `~/.ssh/id_rsa` key. Ensure the host key fingerprint matches (`ssh-keygen -F 192.168.1.5`).
-- System maintenance:
-  - OS/Unbound: `sudo apt update && sudo apt upgrade`.
-  - Pi-hole: `pihole -up`.
-  - Service control: `sudo systemctl restart pihole-FTL` or `sudo systemctl restart unbound` when applying config changes.
-- Backups: Manual Pi-hole exports available (Teleporter ZIP, e.g., `pi-hole_pi_teleporter_2025-09-10_22-44-33_CEST.zip`). Automations not documented.
+- SSH: `ssh admin@192.168.1.5` using your `~/.ssh/id_rsa` key (password auth is disabled). Ensure the host key fingerprint matches (`ssh-keygen -F 192.168.1.5`).
+- Unattended security upgrades: enabled via `/etc/apt/apt.conf.d/20auto-upgrades` + `51pi-security` (Debian Security + Raspberry Pi Foundation only; no auto-reboot).
+- Service control: `sudo systemctl restart pihole-FTL` or `sudo systemctl restart unbound` when applying config changes.
+
+## Maintenance Scripts
+All scripts live in `scripts/` and should be kept in sync with the Pi via git.
+
+| Script | Where to run | Purpose |
+|---|---|---|
+| `scripts/backup.sh` | Mac | rsync Pi-hole config files to `~/backups/pi/` (Pi-hole v6 removed the teleporter CLI) |
+| `scripts/update.sh` | Pi (sudo) | OS upgrade + `pihole -up` + gravity update + service check |
+| `scripts/check_health.sh` | Pi | Versions, disk, memory, throttle, Fail2ban bans, UFW rules |
+| `scripts/configure_ufw.sh` | Pi (sudo) | Re-apply UFW rules after IPv6 prefix changes |
+
+**Recommended monthly routine:**
+1. `ssh admin@192.168.1.5 'sudo bash ~/pi/scripts/update.sh'`
+2. `bash ~/Git/pi/scripts/backup.sh` (from Mac)
+3. `ssh admin@192.168.1.5 'bash ~/pi/scripts/check_health.sh'`
+4. `sudo vcgencmd get_throttled` on Pi — confirm `0x0`
+5. Review Pi-hole Top Blocked Domains in the web UI
 
 ## Notable Configuration Files
 - `/etc/dhcpcd.conf` – static IP, gateway, and DNS loopback configuration.
@@ -56,10 +72,8 @@ _Last update: 2025-09-22_
 - `/lib/systemd/system/unbound.service` – Unbound service definition.
 
 ## Items To Clarify / Capture Later
-- Decide on firewall and intrusion prevention strategy (UFW, Fail2ban, PSAD, etc.).
-- Define regular backup and restore process (Teleporter schedule, config snapshots, SD card cloning).
-- Record hardware maintenance details (SD card size/age, power supply, cooling, spare parts).
-- Note any automation for gravity updates (`pihole -g`) or OS unattended upgrades if enabled in future.
+- Record hardware details: SD card size/age, power supply model, cooling, spare parts.
+- Consider Log2RAM to reduce SD card wear (writes journal to tmpfs, flushes hourly).
 
 ## Legacy References
 Curated resources from earlier notes that remain helpful:

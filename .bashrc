@@ -92,7 +92,7 @@ fi
 alias ll='ls -alF'
 alias la='ls -A'
 alias l='ls -CF'
-alias gittigit='git pull && git add -A && git commit -m "news" && git push '
+alias gitpush='git pull --rebase && git push'
 
 # Add an "alert" alias for long running commands.  Use like so:
 #   sleep 10; alert
@@ -124,8 +124,4 @@ if ! shopt -oq posix; then
   fi
 fi
 
-# The next line updates PATH for the Google Cloud SDK.
-if [ -f '/home/lucas/google-cloud-sdk/path.bash.inc' ]; then . '/home/lucas/google-cloud-sdk/path.bash.inc'; fi
-
-# The next line enables shell command completion for gcloud.
-if [ -f '/home/lucas/google-cloud-sdk/completion.bash.inc' ]; then . '/home/lucas/google-cloud-sdk/completion.bash.inc'; fi
+# (Google Cloud SDK removed — not installed on this Pi)
