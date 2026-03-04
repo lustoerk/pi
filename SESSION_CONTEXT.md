@@ -79,22 +79,20 @@ Adlists: 29 (including OISD big + HaGeZi pro+)
 - Phase 5 moved to history/
 - Documentation updated
 
-## Next Steps
+## Repository Status
 
-### Phase 7: Advanced Security (Ready to start)
-1. **P7-00:** CrowdSec (community threat intelligence alongside Fail2ban)
-2. **P7-01:** SSH key rotation (annual cadence, Ed25519)
-3. **P7-02:** Port scan self-audit (nmap)
+**Current State:** Phases 0-6 complete, repository cleaned up
+**Next Steps:** See `POSTPONED.md` for documented future work
 
-### Phase 8: Networking (Pending)
-- P7-00: CrowdSec (community threat intelligence)
-- P7-01: SSH key rotation (annual cadence)
-- P7-02: Port scan self-audit
+### Postponed Work (Not Scheduled)
+All future work documented in `POSTPONED.md`:
+- Phase 7: Advanced Security (CrowdSec, SSH key rotation, port scan audit)
+- Phase 8: Networking (WireGuard VPN, selective routing, SSD boot)
+- P5-01: Local DNS records (can be done via web UI when needed)
+- DR-00: Disaster recovery runbook
+- CB-00: Cloud backup to Backblaze B2
 
-### Phase 8: Networking
-- P8-00: WireGuard VPN server
-- P8-01: Selective VPN routing via NordLynx
-- P8-02: SSD boot migration
+Resume work when requirements change (see POSTPONED.md for triggers)
 
 ## Quick Commands
 
@@ -120,15 +118,24 @@ ansible-playbook ansible/site.yml --check -i ansible/inventory.yml
 
 ## Notes for Next Session
 
-- **Phase 5 is done** — 2 out of 3 tasks completed, P5-01 can be done manually later
-- **1.7M+ domains blocking** — significant improvement from base setup
-- **17 regex filters** — comprehensive ad/tracker blocking
-- **Phase 6 ready** — monitoring stack is the next priority
-- Consider: Uptime Kuma vs. other monitoring solutions
+- **Repository is clean** — 4 deprecated scripts removed, documentation updated
+- **Phases 0-6 complete** — 1.7M+ domains, 17 regex filters, monitoring stack operational
+- **8 scripts remaining** — backup.sh, check_health.sh, plus systemd units and configs
+- **Postponed work documented** — see POSTPONED.md for Phases 7-8 and other deferred tasks
+- **Pi is stable** — no immediate work required; maintenance is automated
 
 ---
 
 ## Session History (Reverse Chronological)
+
+### 2026-03-04 - Repository Cleanup Complete
+- Removed 4 deprecated scripts (configure_ufw.sh, update.sh, run_with_prompt.sh, deploy-monitoring.sh)
+- Updated README.md, ROADMAP.md, AGENTS.md with current state
+- Created POSTPONED.md documenting Phases 7-8 and deferred work
+- Archived Phase 6 task files and SCRIPTS_MIGRATION.md to history/
+- Updated Ansible security role to not deploy removed update.sh
+- Repository now has 8 scripts (down from 12), all functionality automated
+- All changes committed and ready to push
 
 ### 2026-03-04 - Phase 6 Complete
 - Fixed Uptime Kuma - built frontend assets (npm install + npm run build)
