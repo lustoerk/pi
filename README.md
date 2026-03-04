@@ -53,16 +53,21 @@ _Last update: 2026-03-04_
 ## Other Tooling
 - **Fail2ban** installed (`fail2ban` v0.11.2); SSH jail active — 3 failures in 10 min → 1h ban. Config: `/etc/fail2ban/jail.local`.
 - **Log2RAM** installed; journals stored in tmpfs (128M) to reduce SD card wear. Config: `/etc/log2ram.conf`.
+- **Monitoring Stack** (Phase 6):
+  - **Uptime Kuma** — Self-hosted uptime monitoring on port 3001 (`http://192.168.1.5:3001`)
+  - **Grafana** — Metrics visualization on port 3000 (`http://192.168.1.5:3000`)
+  - **Prometheus** — Time-series database on port 9090 (`http://192.168.1.5:9090`)
+  - **Pi-hole Exporter** — Pi-hole metrics exporter on port 9617 (localhost only)
 - Docker/Portainer and WireGuard are not installed at present.
 
 ## Firewall (UFW)
-- Managed by `/usr/sbin/ufw`; configured using `scripts/configure_ufw.sh` (run with `sudo bash scripts/configure_ufw.sh`).
+- Managed by Ansible (`roles/security/`); UFW rules are applied automatically during playbook runs.
 - Default policy: deny inbound, allow outbound; logging enabled (low).
 - SSH hardened via `/etc/ssh/sshd_config.d/99-hardening.conf`: password auth disabled, `AllowUsers admin`, `PermitRootLogin no`, `LoginGraceTime 30`, `MaxAuthTries 3`.
 - Allowed LAN ingress:
-  - IPv4 `192.168.1.0/24`: SSH (`22/tcp`), DNS (`53/tcp,udp`), Pi-hole UI (`80/tcp`, `443/tcp`).
+  - IPv4 `192.168.1.0/24`: SSH (`22/tcp`), DNS (`53/tcp,udp`), Pi-hole UI (`80/tcp`, `443/tcp`), Uptime Kuma (`3001/tcp`), Grafana (`3000/tcp`).
   - IPv6 `/64` prefixes detected on `eth0` (currently `fdc4:edf6:c7c5:0::/64` ULA and `2003:ef:2f2f:c600::/64` global) with identical allowances.
-- Re-run the script after prefix changes or topology updates; verify with `sudo ufw status verbose`.
+- Verify rules: `sudo ufw status verbose`
 
 ## Requirements & Access
 - SSH: `ssh admin@192.168.1.5` using your `~/.ssh/id_rsa` key (password auth is disabled). Ensure the host key fingerprint matches (`ssh-keygen -F 192.168.1.5`).
@@ -70,17 +75,15 @@ _Last update: 2026-03-04_
 - Service control: `sudo systemctl restart pihole-FTL` or `sudo systemctl restart unbound` when applying config changes.
 
 ## Maintenance Scripts
-All scripts live in `scripts/` and should be kept in sync with the Pi via git.
+Scripts are deployed by Ansible for reference. The Pi is fully managed via Ansible — run `ansible-playbook ansible/site.yml` for any configuration changes.
 
 | Script | Where to run | Purpose |
 |---|---|---|
-| `scripts/backup.sh` | Mac | rsync Pi-hole config files to `~/backups/pi/` (Pi-hole v6 removed the teleporter CLI) |
-| `scripts/update.sh` | Pi (sudo) | OS upgrade + `pihole -up` + gravity update + service check |
-| `scripts/check_health.sh` | Pi | Versions, disk, memory, throttle, Fail2ban bans, UFW rules |
-| `scripts/configure_ufw.sh` | Pi (sudo) | Re-apply UFW rules after IPv6 prefix changes |
+| `scripts/backup.sh` | Mac | Manual backup: rsync Pi-hole/Unbound configs to `~/backups/pi/` |
+| `scripts/check_health.sh` | Pi | Manual health check: versions, disk, services, SD health |
 
 **Automated Maintenance:**
-A systemd timer runs `update.sh` automatically on the first Sunday of each month at 03:00 (with 30-minute random delay). Check timer status: `systemctl list-timers pi-maintenance.timer`. View logs: `journalctl -u pi-maintenance.service`.
+A systemd timer runs maintenance automatically on the first Sunday of each month at 03:00 (with 30-minute random delay). Check timer: `systemctl list-timers pi-maintenance.timer`. View logs: `journalctl -u pi-maintenance.service`.
 
 **Recommended monthly routine (manual):**
 1. `bash ./scripts/backup.sh` (from Mac)
@@ -95,10 +98,16 @@ A systemd timer runs `update.sh` automatically on the first Sunday of each month
 - `/etc/systemd/system/pihole-FTL.service` – Pi-hole service definition.
 - `/lib/systemd/system/unbound.service` – Unbound service definition.
 
-## Items To Clarify / Capture Later
-- Record hardware details: SD card size/age, power supply model, cooling, spare parts.
-- Consider Log2RAM to reduce SD card wear (writes journal to tmpfs, flushes hourly).
-- SSD boot migration (USB SSD boot) – concept from roadmap P8-02, now archived; keep as a future idea.
+## Postponed / Future Work
+See `POSTPONED.md` for tasks that are documented but not yet implemented:
+- Phase 7: Advanced Security (CrowdSec, SSH key rotation, port scan audit)
+- Phase 8: Networking (WireGuard VPN, selective routing, SSD boot)
+- P5-01: Local DNS records for LAN devices (requires device inventory)
+
+**Note:** Uptime Kuma requires first-run setup via web UI at `http://192.168.1.5:3001`:
+1. Create admin account on first visit
+2. Add monitors for DNS, Pi-hole UI, and internet connectivity
+3. Configure ntfy.sh notifications for alerts
 
 ## Legacy References
 Curated resources from earlier notes that remain helpful:

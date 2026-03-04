@@ -4,11 +4,11 @@ This repo tracks configuration, scripts, and documentation for the Raspberry Pi 
 
 ## Current State
 
-**Phases 0-4 are complete.** The Pi is fully managed by Ansible with idempotent roles.
+**Phases 0-6 are complete.** The Pi is fully managed by Ansible with idempotent roles.
 
-- **Pi State:** Operational with Pi-hole, Unbound, SSH hardening, Fail2ban, UFW, Log2RAM, and automated maintenance
-- **Ansible State:** Complete infrastructure with 3 roles (pihole, unbound, security) — fully idempotent
-- **Task Status:** Phases 0-4 archived to `history/`. Phases 5-8 pending in `roadmap/`
+- **Pi State:** Operational with Pi-hole, Unbound, SSH hardening, Fail2ban, UFW, Log2RAM, automated maintenance, and monitoring stack
+- **Ansible State:** Complete infrastructure with 4 roles (pihole, unbound, security, monitoring) — fully idempotent
+- **Task Status:** Phases 0-6 archived to `history/`. Phases 7-8 documented in `POSTPONED.md` for future implementation
 
 **Execution Strategy:** Work through ROADMAP.md phases sequentially:
 - ✅ Phase 0: Manual setup (archived in `history/phase-0-pre-ansible/`)
@@ -17,7 +17,8 @@ This repo tracks configuration, scripts, and documentation for the Raspberry Pi 
 - ✅ Phase 3: Security hardening complete (archived in `history/phase-3-security/`)
 - ✅ Phase 4: Operational tooling complete (archived in `history/phase-4-operational/`)
 - ✅ Phase 5: DNS tuning complete — 1.7M+ domains, 17 regex filters (P5-01 skipped, archived in `history/phase-5-dns-tuning/`)
-- ⏳ Phase 6+: Monitoring, advanced security, networking (pending)
+- ✅ Phase 6: Monitoring stack complete — Uptime Kuma, Grafana, Prometheus, Pi-hole Exporter (archived in `history/phase-6-monitoring/`)
+- ⏸️ Phase 7-8: Postponed — see `POSTPONED.md` for details
 
 Each task file in `roadmap/` contains step-by-step instructions. Prerequisites include verification commands — run these first to confirm dependencies are met.
 
@@ -62,7 +63,7 @@ rsync -av scripts/ admin@192.168.1.5:~/pi/scripts/
 - **During upgrades: keep the SSH session open** and only reboot once all packages are configured cleanly (`sudo dpkg --audit` returns nothing).
 - **`--force-confold`** when running non-interactive apt: preserves custom configs over package defaults.
 - **Do not `git add -A`** — the `.gitignore` excludes databases and keys, but always stage files explicitly.
-- **Verify services** after every change: `systemctl is-active pihole-FTL unbound ssh ufw fail2ban log2ram`.
+- **Verify services** after every change: `systemctl is-active pihole-FTL unbound ssh ufw fail2ban log2ram uptime-kuma pihole-exporter prometheus grafana-server`.
 - The unattended-upgrades config (`/etc/apt/apt.conf.d/51pi-security`) applies security patches only — never do a full unattended upgrade.
 
 ## After any OS or Pi-hole change
@@ -133,10 +134,11 @@ Playbook root: `./ansible/`
 | `ansible/group_vars/pi/vars.yml` | Pi-specific variables |
 | `ansible/roles/pihole/` | Pi-hole config management |
 | `ansible/roles/unbound/` | Unbound config management |
-| `ansible/roles/security/` | SSH, Fail2ban, UFW, Log2RAM |
+| `ansible/roles/security/` | SSH, Fail2ban, UFW, Log2RAM, scripts |
+| `ansible/roles/monitoring/` | Uptime Kuma, Prometheus, Grafana, Pi-hole Exporter |
 
-Run a dry-run check: `ansible-playbook ansible/site.yml --check`
-Run for real: `ansible-playbook ansible/site.yml`
+Run a dry-run check: `ansible-playbook -i ansible/inventory.yml ansible/site.yml --check`
+Run for real: `ansible-playbook -i ansible/inventory.yml ansible/site.yml`
 
 ## Key file locations on Pi
 

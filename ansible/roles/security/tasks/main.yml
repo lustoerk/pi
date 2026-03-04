@@ -250,11 +250,3 @@
     owner: admin
     group: admin
     mode: "0755"
-
-- name: Deploy update.sh
-  ansible.builtin.copy:
-    src: "{{ playbook_dir }}/../scripts/update.sh"
-    dest: /home/admin/pi/scripts/update.sh
-    owner: admin
-    group: admin
-    mode: "0755"

@@ -2,7 +2,7 @@
 
 _Last updated: 2026-03-04_
 
-**Current State:** Phases 0-4 are complete. The Pi is fully managed by Ansible with idempotent roles. Phases 1-4 are archived to `history/`. Phase 5 (DNS Tuning) is ready to start.
+**Current State:** Phases 0-6 are complete. The Pi is fully managed by Ansible with idempotent roles. All implemented phases are archived to `history/`. Remaining work (Phases 7-8) is documented in `POSTPONED.md` for future implementation.
 
 Task files live in `roadmap/`. Each file is self-contained and LLM-executable.
 See `roadmap/README.md` for execution rules and conventions.
