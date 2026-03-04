@@ -40,6 +40,14 @@ rsync -av scripts/ admin@192.168.1.5:~/pi/scripts/
 4. `sudo sshd -T | grep passwordauthentication` — must be `no`
 5. `sudo fail2ban-client status sshd` — jail active
 
+## Assistant Behavioral Guidelines
+
+- **Plan first** – before any mutation, the assistant must generate a markdown TODO list with `[ ]` items and ask for user approval.
+- **Confirm** – every `bash`, `edit`, `write`, `git`, or similar command requires an explicit yes/no confirmation from the user.
+- **Validate** – each step runs a pre‑check (e.g., `git status`, `ls`, `systemctl is‑active …`) and a post‑check (verify expected output) before being marked complete.
+- **Summarise** – after a step finishes, the assistant prints a concise bullet‑point summary of what was done, what was observed, and any anomalies.
+- **One active task** – only one `[ ]` item may be `in_progress` at a time; the assistant will not start the next step until the current one is marked `[x]`.
+
 ## Validation requirements
 When implementing any task from the roadmap, you MUST complete validation before finishing:
 
