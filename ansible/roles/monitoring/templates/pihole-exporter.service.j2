@@ -1,0 +1,21 @@
+[Unit]
+Description=Pi-hole Prometheus Exporter
+After=network-online.target pihole-FTL.service
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/pihole-exporter.env
+ExecStart=/usr/local/bin/pihole_exporter \
+  -pihole_hostname=${PIHOLE_HOSTNAME} \
+  -pihole_port=${PIHOLE_PORT} \
+  -pihole_password=${PIHOLE_PASSWORD} \
+  -pihole_protocol=${PIHOLE_PROTOCOL} \
+  -port=9617 \
+  -bind_addr=127.0.0.1 \
+  -skip_tls_verification
+Restart=on-failure
+RestartSec=10
+User=nobody
+
+[Install]
+WantedBy=multi-user.target

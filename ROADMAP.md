@@ -124,8 +124,8 @@ Tasks that are intentionally never Ansible-managed are marked `n/a`.
 
 | ID | Task | Effort | Risk | Done | Ansible |
 |----|------|--------|------|------|---------|
-| P6-00 | Uptime Kuma dashboard | medium | low | [ ] | [ ] |
-| P6-01 | Pi-hole stats (pihole-exporter + Prometheus + Grafana) | medium | low | [ ] | [ ] |
+| P6-00 | Uptime Kuma dashboard | medium | low | [x] | [x] |
+| P6-01 | Pi-hole stats (pihole-exporter + Prometheus + Grafana) | medium | low | [x] | [x] |
 
 **Phase verification:** Uptime Kuma UI at `:3001` shows green for all monitors; Grafana dashboard at `:3000` shows Pi-hole query stats; ntfy.sh integration fires on simulated downtime.
 

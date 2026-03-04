@@ -1,0 +1,254 @@
+---
+# --- Uptime Kuma ---
+- name: Check if Node.js is installed
+  ansible.builtin.command: node --version
+  register: node_version
+  changed_when: false
+  failed_when: false
+
+- name: Install Node.js from NodeSource (LTS 20.x)
+  ansible.builtin.shell: |
+    curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
+    apt install -y nodejs
+  when: node_version.rc != 0
+  changed_when: true
+
+- name: Create uptimekuma system user
+  ansible.builtin.user:
+    name: uptimekuma
+    system: true
+    shell: /usr/sbin/nologin
+    create_home: false
+
+- name: Create Uptime Kuma directory
+  ansible.builtin.file:
+    path: /opt/uptime-kuma
+    state: directory
+    owner: uptimekuma
+    group: uptimekuma
+    mode: "0755"
+
+- name: Check if Uptime Kuma is already cloned
+  ansible.builtin.stat:
+    path: /opt/uptime-kuma/package.json
+  register: uptimekuma_installed
+
+- name: Clone Uptime Kuma repository
+  ansible.builtin.git:
+    repo: https://github.com/louislam/uptime-kuma.git
+    dest: /opt/uptime-kuma
+    version: master
+  when: not uptimekuma_installed.stat.exists
+
+- name: Ensure correct ownership of Uptime Kuma directory
+  ansible.builtin.file:
+    path: /opt/uptime-kuma
+    owner: uptimekuma
+    group: uptimekuma
+    recurse: true
+
+- name: Check if npm is available
+  ansible.builtin.command: which npm
+  register: npm_check
+  changed_when: false
+  failed_when: false
+
+- name: Install Uptime Kuma npm dependencies (production)
+  ansible.builtin.npm:
+    path: /opt/uptime-kuma
+    production: true
+  when: npm_check.rc == 0
+
+- name: Check if Uptime Kuma dist folder exists
+  ansible.builtin.stat:
+    path: /opt/uptime-kuma/dist/index.html
+  register: uptimekuma_dist
+
+- name: Install Uptime Kuma dev dependencies (for build)
+  ansible.builtin.npm:
+    path: /opt/uptime-kuma
+    production: false
+  when:
+    - npm_check.rc == 0
+    - not uptimekuma_dist.stat.exists
+
+- name: Build Uptime Kuma frontend
+  ansible.builtin.command:
+    cmd: npm run build
+    chdir: /opt/uptime-kuma
+  become: true
+  become_user: uptimekuma
+  when:
+    - npm_check.rc == 0
+    - not uptimekuma_dist.stat.exists
+
+- name: Deploy Uptime Kuma systemd service
+  ansible.builtin.template:
+    src: uptime-kuma.service.j2
+    dest: /etc/systemd/system/uptime-kuma.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload systemd
+
+- name: Check if Uptime Kuma service exists
+  ansible.builtin.stat:
+    path: /etc/systemd/system/uptime-kuma.service
+  register: uptimekuma_service
+
+- name: Enable and start Uptime Kuma
+  ansible.builtin.systemd:
+    name: uptime-kuma
+    state: started
+    enabled: true
+    daemon_reload: true
+  when: uptimekuma_service.stat.exists or not ansible_check_mode
+
+# --- Pi-hole Exporter for Prometheus ---
+- name: Check if pihole-exporter is installed
+  ansible.builtin.stat:
+    path: /usr/local/bin/pihole_exporter
+  register: pihole_exporter_binary
+
+- name: Get latest pihole-exporter release
+  ansible.builtin.uri:
+    url: https://api.github.com/repos/eko/pihole-exporter/releases/latest
+    return_content: true
+  register: pihole_exporter_release
+  when: not pihole_exporter_binary.stat.exists
+  ignore_errors: "{{ ansible_check_mode }}"
+
+- name: Download pihole-exporter
+  ansible.builtin.get_url:
+    url: "https://github.com/eko/pihole-exporter/releases/download/{{ pihole_exporter_release.json.tag_name }}/pihole_exporter-linux-arm"
+    dest: /tmp/pihole_exporter
+    mode: "0755"
+  when:
+    - not pihole_exporter_binary.stat.exists
+    - pihole_exporter_release is defined
+    - pihole_exporter_release.json is defined
+  ignore_errors: "{{ ansible_check_mode }}"
+
+- name: Check if pihole-exporter was downloaded
+  ansible.builtin.stat:
+    path: /tmp/pihole_exporter
+  register: pihole_exporter_download
+
+- name: Install pihole-exporter
+  ansible.builtin.copy:
+    src: /tmp/pihole_exporter
+    dest: /usr/local/bin/pihole_exporter
+    owner: root
+    group: root
+    mode: "0755"
+    remote_src: true
+  when:
+    - not pihole_exporter_binary.stat.exists
+    - pihole_exporter_download.stat.exists
+
+- name: Deploy pihole-exporter environment file
+  ansible.builtin.template:
+    src: pihole-exporter.env.j2
+    dest: /etc/pihole-exporter.env
+    owner: root
+    group: root
+    mode: "0600"
+  notify: Restart pihole-exporter
+
+- name: Deploy pihole-exporter systemd service
+  ansible.builtin.template:
+    src: pihole-exporter.service.j2
+    dest: /etc/systemd/system/pihole-exporter.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload systemd
+
+- name: Check if pihole-exporter service exists
+  ansible.builtin.stat:
+    path: /etc/systemd/system/pihole-exporter.service
+  register: pihole_exporter_service
+
+- name: Enable and start pihole-exporter
+  ansible.builtin.systemd:
+    name: pihole-exporter
+    state: started
+    enabled: true
+    daemon_reload: true
+  when: pihole_exporter_service.stat.exists or not ansible_check_mode
+
+# --- Prometheus ---
+- name: Install Prometheus
+  ansible.builtin.apt:
+    name: prometheus
+    state: present
+
+- name: Deploy Prometheus configuration
+  ansible.builtin.template:
+    src: prometheus.yml.j2
+    dest: /etc/prometheus/prometheus.yml
+    owner: prometheus
+    group: prometheus
+    mode: "0644"
+  notify: Restart prometheus
+
+- name: Check if Prometheus service exists
+  ansible.builtin.stat:
+    path: /etc/systemd/system/prometheus.service
+  register: prometheus_service
+
+- name: Enable and start Prometheus
+  ansible.builtin.systemd:
+    name: prometheus
+    state: started
+    enabled: true
+  when: prometheus_service.stat.exists or not ansible_check_mode
+
+# --- Grafana ---
+- name: Install Grafana GPG key
+  ansible.builtin.apt_key:
+    url: https://apt.grafana.com/gpg.key
+    keyring: /etc/apt/keyrings/grafana.gpg
+    state: present
+
+- name: Add Grafana apt repository
+  ansible.builtin.apt_repository:
+    repo: "deb [signed-by=/etc/apt/keyrings/grafana.gpg] https://apt.grafana.com stable main"
+    state: present
+    filename: grafana
+
+- name: Install Grafana
+  ansible.builtin.apt:
+    name: grafana
+    state: present
+    update_cache: true
+  ignore_errors: "{{ ansible_check_mode }}"
+
+- name: Check if Grafana service exists
+  ansible.builtin.stat:
+    path: /etc/systemd/system/grafana-server.service
+  register: grafana_service
+
+- name: Enable and start Grafana
+  ansible.builtin.systemd:
+    name: grafana-server
+    state: started
+    enabled: true
+  when: grafana_service.stat.exists or not ansible_check_mode
+
+# --- UFW Rules ---
+- name: Allow Uptime Kuma port (3001) from LAN
+  community.general.ufw:
+    rule: allow
+    src: "{{ pi_lan_subnet_v4 }}"
+    port: "3001"
+    proto: tcp
+    comment: "Uptime Kuma"
+
+- name: Allow Grafana port (3000) from LAN
+  community.general.ufw:
+    rule: allow
+    src: "{{ pi_lan_subnet_v4 }}"
+    port: "3000"
+    proto: tcp
+    comment: "Grafana"

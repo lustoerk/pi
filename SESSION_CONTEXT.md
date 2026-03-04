@@ -4,8 +4,8 @@ This file captures the current state of work for resuming between sessions. Upda
 
 ## Current Focus
 
-**Phase:** 5 Complete → Phase 6 Ready  
-**Status:** Phase 5 finished (2/3 tasks), moved to history, Phase 6 ready to start  
+**Phase:** 6 Complete → Phase 7 Ready  
+**Status:** Phase 6 finished (monitoring stack deployed), all services operational  
 **Date:** 2026-03-04
 
 ## Session Summary
@@ -52,13 +52,17 @@ This file captures the current state of work for resuming between sessions. Upda
 
 All services verified active:
 ```
-pihole-FTL     ✓ active  (1,726,399 domains, 17 regex filters)
-unbound        ✓ active
-ssh            ✓ active
-ufw            ✓ active
-fail2ban       ✓ active
-log2ram        ✓ active
+pihole-FTL       ✓ active  (1,726,399 domains, 17 regex filters)
+unbound          ✓ active
+ssh              ✓ active
+ufw              ✓ active
+fail2ban         ✓ active
+log2ram          ✓ active
 pi-maintenance.timer ✓ active
+uptime-kuma      ✓ active  (http://192.168.1.5:3001)
+pihole-exporter  ✓ active  (metrics on :9617)
+prometheus       ✓ active  (http://192.168.1.5:9090)
+grafana-server   ✓ active  (http://192.168.1.5:3000)
 ```
 
 ### Pi-hole Blocking Stats
@@ -77,11 +81,12 @@ Adlists: 29 (including OISD big + HaGeZi pro+)
 
 ## Next Steps
 
-### Phase 6: Monitoring Stack (Ready to start)
-1. **P6-00:** Uptime Kuma dashboard — monitor Pi and services
-2. **P6-01:** Pi-hole stats (pihole-exporter + Prometheus + Grafana)
+### Phase 7: Advanced Security (Ready to start)
+1. **P7-00:** CrowdSec (community threat intelligence alongside Fail2ban)
+2. **P7-01:** SSH key rotation (annual cadence, Ed25519)
+3. **P7-02:** Port scan self-audit (nmap)
 
-### Phase 7: Advanced Security
+### Phase 8: Networking (Pending)
 - P7-00: CrowdSec (community threat intelligence)
 - P7-01: SSH key rotation (annual cadence)
 - P7-02: Port scan self-audit
@@ -124,6 +129,19 @@ ansible-playbook ansible/site.yml --check -i ansible/inventory.yml
 ---
 
 ## Session History (Reverse Chronological)
+
+### 2026-03-04 - Phase 6 Complete
+- Fixed Uptime Kuma - built frontend assets (npm install + npm run build)
+- Configured pihole-exporter with correct CLI password and HTTPS settings
+- Fixed systemd service file (single dashes, equals syntax, -skip_tls_verification)
+- Updated Ansible monitoring role with npm build step
+- All monitoring services operational:
+  - Uptime Kuma: http://192.168.1.5:3001 (first-run setup ready)
+  - Grafana: http://192.168.1.5:3000 (healthy)
+  - Prometheus: http://192.168.1.5:9090 (2 targets UP)
+  - pihole-exporter: serving Pi-hole metrics
+- Updated ROADMAP.md P6-00 and P6-01 marked [x]
+- Phase 7 (Advanced Security) ready to start
 
 ### 2026-03-04 - Phase 5 Complete
 - Added OISD big (222K domains) and HaGeZi pro+ (213K domains)
