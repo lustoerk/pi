@@ -11,8 +11,6 @@ This document tracks work that has been documented but not yet implemented. Thes
 > Community threat intelligence and key hygiene.
 
 ### P7-00: CrowdSec
-**Status:** Documented in `roadmap/phase-7-advanced-security/P7-00-crowdsec.md`
-
 Install CrowdSec alongside Fail2ban for community-driven threat intelligence and shared blocklists.
 
 **Value:**
@@ -29,8 +27,6 @@ Install CrowdSec alongside Fail2ban for community-driven threat intelligence and
 ---
 
 ### P7-01: SSH Key Rotation
-**Status:** Documented in `roadmap/phase-7-advanced-security/P7-01-ssh-key-rotation.md`
-
 Implement annual SSH key rotation using Ed25519 keys and document the rotation process.
 
 **Value:**
@@ -47,8 +43,6 @@ Implement annual SSH key rotation using Ed25519 keys and document the rotation p
 ---
 
 ### P7-02: Port Scan Self-Audit
-**Status:** Documented in `roadmap/phase-7-advanced-security/P7-02-port-scan-audit.md`
-
 Run periodic nmap scans from an external host to verify only expected ports are exposed.
 
 **Value:**
@@ -69,8 +63,6 @@ Run periodic nmap scans from an external host to verify only expected ports are 
 > VPN access and storage upgrade.
 
 ### P8-00: WireGuard VPN Server
-**Status:** Documented in `roadmap/phase-8-networking/P8-00-wireguard-vpn.md`
-
 Deploy WireGuard VPN server on the Pi for secure remote access to LAN and DNS.
 
 **Value:**
@@ -87,8 +79,6 @@ Deploy WireGuard VPN server on the Pi for secure remote access to LAN and DNS.
 ---
 
 ### P8-01: Selective VPN Routing
-**Status:** Documented in `roadmap/phase-8-networking/P8-01-selective-vpn-routing.md`
-
 Implement selective VPN routing via NordLynx (WireGuard) for specific devices.
 
 **Value:**
@@ -105,8 +95,6 @@ Implement selective VPN routing via NordLynx (WireGuard) for specific devices.
 ---
 
 ### P8-02: SSD Boot Migration
-**Status:** Documented in `roadmap/phase-8-networking/P8-02-ssd-boot.md`
-
 Migrate from SD card to USB SSD boot for better performance and reliability.
 
 **Value:**
@@ -125,8 +113,6 @@ Migrate from SD card to USB SSD boot for better performance and reliability.
 ## Other Postponed Work
 
 ### P5-01: Local DNS Records for LAN Devices
-**Status:** Documented in `roadmap/phase-5-dns-tuning/P5-01-local-dns-records.md`
-
 Configure local DNS records for LAN devices using `.hole` domain.
 
 **Value:**
@@ -148,8 +134,6 @@ Configure local DNS records for LAN devices using `.hole` domain.
 ---
 
 ### DR-00: Disaster Recovery Runbook
-**Status:** Documented in `roadmap/DR-00-rebuild-runbook.md`
-
 Create comprehensive disaster recovery documentation.
 
 **Value:**
@@ -169,8 +153,6 @@ Create comprehensive disaster recovery documentation.
 ---
 
 ### CB-00: Cloud Backup via rclone + Backblaze B2
-**Status:** Documented in `roadmap/CB-00-cloud-backup.md`
-
 Implement automated cloud backup to Backblaze B2 using rclone.
 
 **Value:**
@@ -211,7 +193,6 @@ Consider implementing postponed work when:
 
 ## Notes
 
-- All task files are preserved in `roadmap/` for future reference
-- Implementation can resume at any time by opening the relevant task file
-- Prerequisites listed in each task file should be verified before starting
+- Task files for Phases 0-6 are archived in `history/`
 - Ansible roles for Phases 7-8 do not yet exist and would need to be created
+- Prerequisites listed above should be verified before starting any postponed work

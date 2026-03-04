@@ -5,7 +5,7 @@ Wants=network-online.target
 
 [Service]
 Type=oneshot
-ExecStart=/bin/bash /home/admin/pi/scripts/update.sh
+ExecStart=/bin/bash -c 'apt-get update && apt-get upgrade -y --force-confold && pihole -g && pihole -up'
 StandardOutput=journal
 StandardError=journal
 User=root

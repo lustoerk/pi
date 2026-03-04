@@ -10,6 +10,7 @@ This directory contains completed phases and historical documentation of the Pi'
 - **`phase-3-security/`** — SSH hardening, Fail2ban, UFW, unattended upgrades (completed)
 - **`phase-4-operational/`** — Scripts, Log2RAM, maintenance timer, hardware inventory (completed)
 - **`phase-5-dns-tuning/`** — Blocklist expansion, regex filters (partial — P5-01 skipped)
+- **`phase-6-monitoring/`** — Uptime Kuma, Prometheus, Grafana, Pi-hole Exporter (completed)
 
 ## Purpose
 
@@ -69,8 +70,18 @@ DNS tuning (2/3 tasks completed):
 - **P5-01**: Local DNS records — SKIPPED (can be done manually via Pi-hole web UI when needed)
 - **P5-02**: Regex deny filters added — 17 total regex filters covering Google ads, analytics, tracking domains
 
-### Phases 6-8: Planned
-All remaining phases are in `roadmap/` awaiting execution.
+### Phase 6: Complete ✓
+Monitoring stack:
+- Uptime Kuma installed at `/opt/uptime-kuma` (Node.js 20.x, port 3001)
+- Pi-hole Exporter installed (`/usr/local/bin/pihole_exporter`, port 9617)
+- Prometheus installed (port 9090), scraping pihole-exporter
+- Grafana installed (port 3000), querying Prometheus
+- UFW rules added for ports 3000 and 3001
+- All monitoring services managed by Ansible (`ansible/roles/monitoring/`)
+- ntfy.sh integration via Uptime Kuma for downtime alerts
+
+### Phases 7-8: Postponed
+See `POSTPONED.md` for documented future work.
 
 ## Viewing Historical Tasks
 
@@ -89,4 +100,4 @@ To rebuild from scratch:
 2. Run: `ansible-playbook ansible/site.yml`
 3. Re-run mkcert TLS manually (P2-02 — cannot be automated)
 
-This recreates Phases 1-4 automatically.
+This recreates Phases 1-6 automatically.

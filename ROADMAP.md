@@ -4,17 +4,6 @@ _Last updated: 2026-03-04_
 
 **Current State:** Phases 0-6 are complete. The Pi is fully managed by Ansible with idempotent roles. All implemented phases are archived to `history/`. Remaining work (Phases 7-8) is documented in `POSTPONED.md` for future implementation.
 
-Task files live in `roadmap/`. Each file is self-contained and LLM-executable.
-See `roadmap/README.md` for execution rules and conventions.
-
----
-
-## Structure
-
-The roadmap is organized into **phases**. Each phase is logically closed and ends with a
-verification step. Phases 2–8 are fully Ansible-managed: running `ansible-playbook site.yml`
-on a fresh device (after completing Phase 0 manually) replays the entire setup for disaster recovery.
-
 ---
 
 ## Status columns
@@ -168,95 +157,6 @@ Tasks that are intentionally never Ansible-managed are marked `n/a`.
 
 ---
 
-## Task file index
-
-```
-roadmap/phase-0-pre-ansible/
-  P0-00-flash-sd-card.md
-  P0-01-static-ip.md
-  P0-02-debian12-upgrade.md
-
-roadmap/phase-1-ansible-foundation/
-  P1-00-install-ansible.md
-  P1-01-create-inventory.md
-  P1-02-create-playbook-structure.md
-
-roadmap/phase-2-core-dns/
-  P2-00-unbound.md
-  P2-01-pihole.md
-  P2-02-mkcert-tls.md
-  P2-03-verify-playbook.md
-
-roadmap/phase-3-security/
-  P3-00-unattended-upgrades.md
-  P3-01-ssh-fail2ban-ufw.md
-  P3-02-role-security.md
-  P3-03-service-notifications.md
-
-roadmap/phase-4-operational/
-  P4-00-deploy-scripts.md
-  P4-01-log2ram.md
-  P4-02-sd-card-health.md
-  P4-03-systemd-maintenance-timer.md
-  P4-04-hardware-inventory.md
-
-roadmap/phase-5-dns-tuning/
-  P5-00-blocklist-expansion.md
-  P5-01-local-dns-records.md
-  P5-02-regex-wildcard-filters.md
-
-roadmap/phase-6-monitoring/
-  P6-00-uptime-kuma.md
-  P6-01-pihole-stats-dashboard.md
-
-roadmap/phase-7-advanced-security/
-  P7-00-crowdsec.md
-  P7-01-ssh-key-rotation.md
-  P7-02-port-scan-audit.md
-
-roadmap/phase-8-networking/
-  P8-00-wireguard-vpn.md
-  P8-01-selective-vpn-routing.md
-  P8-02-ssd-boot.md
-
-roadmap/DR-00-rebuild-runbook.md
-roadmap/CB-00-cloud-backup.md
-```
-
----
-
-## Dependencies
-
-```
-P0-00 → P0-01 → P0-02
-                  │
-    P1-00 → P1-01 → P1-02
-                        │
-              P2-00 ────┤
-              P2-01 ────┤
-              P2-02 ────┤
-              P2-03 ────┘
-                        │
-              P3-00 ────┤
-              P3-01 ────┤
-              P3-02 ────┤
-              P3-03 ────┘
-                        │
-              ┌──────── Phases 4–8 are independent of each other ────────┐
-              │                                                           │
-     P4-00..P4-04                                                P8-00 → P8-01
-     P5-00..P5-02                                                P8-02 (standalone)
-     P6-00..P6-01
-     P7-00..P7-02
-
-DR-00 depends on all phases being complete (updated incrementally).
-CB-00 is Mac-side only, independent of all Pi phases.
-```
-
-**Key rule:** Phases 4–8 all require Phase 3 to be complete. Within each phase, tasks run top to bottom. P8-01 additionally requires P8-00.
-
----
-
 ## Disaster Recovery
 
 To rebuild from a new device:
@@ -264,7 +164,7 @@ To rebuild from a new device:
 2. Run: `ansible-playbook ansible/site.yml`
 3. Re-run **P2-02** (mkcert TLS) manually — this cannot be replayed by Ansible
 
-This replays Phases 2–8 in a single command (except mkcert). See `roadmap/DR-00-rebuild-runbook.md` for the full step-by-step guide.
+This replays Phases 2–8 in a single command (except mkcert). See `DISASTER_RECOVERY.md` for the full step-by-step guide.
 
 ---
 
