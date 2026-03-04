@@ -5,7 +5,7 @@ This file captures the current state of work for resuming between sessions. Upda
 ## Current Focus
 
 **Phase:** 2 - Core DNS  
-**Task:** P2-02 - mkcert TLS certificate  
+**Task:** P2-03 - Verify full playbook idempotency  
 **Status:** Completed  
 
 ## Work Completed This Session
@@ -30,6 +30,8 @@ None currently.
 
 - [x] P2-01: Pi-hole role created and applied
 - [x] P2-02: mkcert TLS certificate installed
+
+- [x] P2-03: Playbook verification completed
 
 ## Next Steps
 

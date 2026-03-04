@@ -69,7 +69,7 @@ Tasks that are intentionally never Ansible-managed are marked `n/a`.
 | P2-00 | Unbound: install, configure, and Ansible role | low | low | [x] | [x] |
 | P2-01 | Pi-hole: install, configure, and Ansible role | medium | medium | [x] | [x] |
 | P2-02 | mkcert TLS certificate | low | low | [x] | n/a |
-| P2-03 | Verify full playbook idempotency (DNS + security) | low | low | [ ] | n/a |
+| P2-03 | Verify full playbook idempotency (DNS + security) | low | low | [x] | n/a |
 
 **Phase verification:** `dig google.com @192.168.1.5` returns answer; Pi-hole web UI accessible over HTTPS; playbook second run has `changed=0`.
 
