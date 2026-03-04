@@ -30,7 +30,7 @@ handles local log-based banning.
 **Where:** Mac
 
 ```bash
-bash ~/Git/pi/scripts/backup.sh
+bash ../../scripts/backup.sh
 ```
 
 **Expected output:**

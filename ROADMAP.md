@@ -2,6 +2,8 @@
 
 _Last updated: 2026-03-04_
 
+**Current State:** All tasks are planned but not yet executed. The Ansible directory structure has been initialized but no roles or playbooks exist yet. Execute tasks sequentially starting from Phase 1 (Phase 0 was manual setup, now archived in `history/`).
+
 Task files live in `roadmap/`. Each file is self-contained and LLM-executable.
 See `roadmap/README.md` for execution rules and conventions.
 
@@ -31,14 +33,16 @@ Tasks that are intentionally never Ansible-managed are marked `n/a`.
 
 ## Status
 
-### Phase 0 — Pre-Ansible _(manual, one-time)_
-> Get a bare Pi to a state where Ansible can connect. These steps cannot be automated.
+### Phase 0 — Pre-Ansible _(manual, one-time)_ ✓ COMPLETE
+> Get a bare Pi to a state where Ansible can connect. These steps were completed manually before the Ansible migration began.
+> 
+> **Location:** Task files archived in `history/phase-0-pre-ansible/`
 
 | ID | Task | Effort | Risk | Done |
 |----|------|--------|------|------|
-| P0-00 | Flash SD card (Raspberry Pi OS Lite) | low | low | [ ] |
-| P0-01 | Static IP configuration | low | low | [ ] |
-| P0-02 | Debian 12 (bookworm) upgrade | low | low | [ ] |
+| P0-00 | Flash SD card (Raspberry Pi OS Lite) | low | low | [x] |
+| P0-01 | Static IP configuration | low | low | [x] |
+| P0-02 | Debian 12 (bookworm) upgrade | low | low | [x] |
 
 **Phase verification:** `ssh admin@192.168.1.5 python3 --version` succeeds.
 
@@ -50,8 +54,8 @@ Tasks that are intentionally never Ansible-managed are marked `n/a`.
 | ID | Task | Effort | Risk | Done |
 |----|------|--------|------|------|
 | P1-00 | Install Ansible on Mac | low | low | [x] |
-| P1-01 | Create inventory.yml + ansible.cfg | low | low | [x] |
-| P1-02 | Create playbook structure (site.yml, group_vars, roles) | low | low | [x] |
+| P1-01 | Create inventory.yml + ansible.cfg | low | low | [ ] |
+| P1-02 | Create playbook structure (site.yml, group_vars, roles) | low | low | [ ] |
 
 **Phase verification:** `ansible all -m ping` returns `pong`.
 
@@ -62,10 +66,10 @@ Tasks that are intentionally never Ansible-managed are marked `n/a`.
 
 | ID | Task | Effort | Risk | Done | Ansible |
 |----|------|--------|------|------|---------|
-| P2-00 | Unbound: install, configure, and Ansible role | low | low | [x] | [x] |
-| P2-01 | Pi-hole: install, configure, and Ansible role | medium | medium | [x] | [x] |
-| P2-02 | mkcert TLS certificate | low | low | [x] | n/a |
-| P2-03 | Verify full playbook idempotency (DNS + security) | low | low | [x] | n/a |
+| P2-00 | Unbound: install, configure, and Ansible role | low | low | [ ] | [ ] |
+| P2-01 | Pi-hole: install, configure, and Ansible role | medium | medium | [ ] | [ ] |
+| P2-02 | mkcert TLS certificate | low | low | [ ] | n/a |
+| P2-03 | Verify full playbook idempotency (DNS + security) | low | low | [ ] | n/a |
 
 **Phase verification:** `dig google.com @192.168.1.5` returns answer; Pi-hole web UI accessible over HTTPS; playbook second run has `changed=0`.
 
@@ -78,10 +82,10 @@ Tasks that are intentionally never Ansible-managed are marked `n/a`.
 
 | ID | Task | Effort | Risk | Done | Ansible |
 |----|------|--------|------|------|---------|
-| P3-00 | Unattended security upgrades | low | low | [x] | [x] |
-| P3-01 | SSH hardening + Fail2ban + UFW (manual steps) | medium | medium | [x] | [x] |
-| P3-02 | Ansible role: security (SSH + Fail2ban + UFW) | medium | low | [x] | [x] |
-| P3-03 | Service failure notifications (ntfy.sh) | low | low | [x] | [x] |
+| P3-00 | Unattended security upgrades | low | low | [ ] | [ ] |
+| P3-01 | SSH hardening + Fail2ban + UFW (manual steps) | medium | medium | [ ] | [ ] |
+| P3-02 | Ansible role: security (SSH + Fail2ban + UFW) | medium | low | [ ] | [ ] |
+| P3-03 | Service failure notifications (ntfy.sh) | low | low | [ ] | [ ] |
 
 **Phase verification:** SSH password auth rejected; `ufw status` shows expected rules; `fail2ban-client status sshd` shows jail active; ntfy.sh notification fires on simulated failure; playbook second run has `changed=0`.
 
@@ -92,7 +96,7 @@ Tasks that are intentionally never Ansible-managed are marked `n/a`.
 
 | ID | Task | Effort | Risk | Done | Ansible |
 |----|------|--------|------|------|---------|
-| P4-00 | Deploy scripts and .bashrc | low | low | [x] | [ ] |
+| P4-00 | Deploy scripts and .bashrc | low | low | [ ] | [ ] |
 | P4-01 | Log2RAM (SD wear reduction via tmpfs journal) | low | low | [ ] | [ ] |
 | P4-02 | SD card health monitoring (extend check_health.sh) | low | low | [ ] | [ ] |
 | P4-03 | Systemd maintenance timer (automated monthly updates) | low | low | [ ] | [ ] |

@@ -30,7 +30,7 @@ retrieved from the Pi-hole settings and passed to `pihole-exporter`.
 **Where:** Mac
 
 ```bash
-bash ~/Git/pi/scripts/backup.sh
+bash ../../scripts/backup.sh
 ```
 
 **Expected output:**

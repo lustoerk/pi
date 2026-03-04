@@ -10,10 +10,13 @@ the custom `.bashrc`, then run a health check to confirm all services are operat
 ## Prerequisites
 
 - [ ] P3-01 — SSH hardening, Fail2ban, and UFW are all configured and active.
+  - **Verify:** `ssh admin@192.168.1.5 'sudo sshd -T | grep passwordauthentication'` returns `no`
+  - **Verify:** `ssh admin@192.168.1.5 'systemctl is-active fail2ban'` returns `active`
+  - **Verify:** `ssh admin@192.168.1.5 'sudo ufw status | head -1'` returns `Status: active`
 
 ## Context
 
-The repo at `~/Git/pi/` contains helper scripts (`scripts/`) and a custom `.bashrc` that
+The repo at `../../` contains helper scripts (`scripts/`) and a custom `.bashrc` that
 provide useful aliases and health-check tooling for managing the Pi. Deploying these makes
 the Pi easier to operate. `rsync` is used for the scripts directory (preserves permissions,
 syncs deletions). `scp` is used for `.bashrc` (single file). The `check_health.sh` script
@@ -27,14 +30,14 @@ After this task, the bootstrap is complete and the system is ready for the Ansib
 **Where:** Mac
 
 ```bash
-bash ~/Git/pi/scripts/backup.sh
+bash ../../scripts/backup.sh
 ```
 
 **Expected output:**
 ```
 [backup] Starting Pi backup...
 ...
-[backup] Done. Archive saved to ~/Git/pi/backups/...
+[backup] Done. Archive saved to ../../backups/...
 ```
 
 **Notes:** This captures the current Pi state before any changes. If the scripts are not yet
@@ -48,7 +51,7 @@ some items are not yet present — the script is designed to be tolerant.
 **Where:** Mac
 
 ```bash
-rsync -av --delete ~/Git/pi/scripts/ admin@192.168.1.5:~/pi/scripts/
+rsync -av --delete ../../scripts/ admin@192.168.1.5:~/pi/scripts/
 ```
 
 **Expected output:**
@@ -73,7 +76,7 @@ repo. This keeps the Pi's copy in sync. If `~/pi/` does not exist on the Pi, rsy
 **Where:** Mac
 
 ```bash
-scp ~/Git/pi/.bashrc admin@192.168.1.5:~/.bashrc
+scp ../../.bashrc admin@192.168.1.5:~/.bashrc
 ```
 
 **Expected output:**
@@ -152,7 +155,7 @@ source ~/.bashrc
 **Where:** Mac
 
 ```bash
-cd ~/Git/pi
+cd ../..
 git add ROADMAP.md
 git commit -m "roadmap: mark P0-00–B8 complete (bootstrap done)"
 ```
@@ -194,7 +197,7 @@ rm -rf ~/pi/scripts/
 
 ## Ansible Integration
 
-Add the following to `~/Git/pi/ansible/roles/security/tasks/main.yml` (append after the
+Add the following to `../../ansible/roles/security/tasks/main.yml` (append after the
 UFW section). This makes script and `.bashrc` deployment idempotent and replayable on a
 fresh device.
 

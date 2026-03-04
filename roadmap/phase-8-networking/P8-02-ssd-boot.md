@@ -34,7 +34,7 @@ Key facts for Pi 4:
 **Where:** Mac
 
 ```bash
-bash ~/Git/pi/scripts/backup.sh
+bash ../../scripts/backup.sh
 ```
 
 **Expected output:**
@@ -275,7 +275,7 @@ after major changes with: `sudo rpi-clone mmcblk0`".
 **Where:** Mac
 
 ```bash
-cd ~/Git/pi
+cd ../..
 git add README.md
 git commit -m "docs: note Pi now boots from USB SSD, SD is fallback"
 ```

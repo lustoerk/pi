@@ -2,6 +2,33 @@
 
 This repo tracks configuration, scripts, and documentation for the Raspberry Pi at `192.168.1.5`.
 
+## Current State
+
+**This is a migration-in-progress from manual configuration to full Ansible management.**
+
+- **Pi State:** Manually configured and operational (Pi-hole, Unbound, SSH hardening, Fail2ban, UFW are all running)
+- **Ansible State:** Directory structure initialized (`./ansible/`) but NO roles or playbooks created yet
+- **Task Status:** All roadmap tasks are planned but not executed (see ROADMAP.md for current status)
+
+**Execution Strategy:** Work through ROADMAP.md phases sequentially:
+1. Phase 0 (P0-00 to P0-02): Verify Pi is accessible — already done on live Pi
+2. Phase 1 (P1-00 to P1-02): Set up Ansible control node and create playbook structure
+3. Phase 2+ (P2-00 onwards): Create Ansible roles that capture the current manual configuration
+
+Each task file in `roadmap/` contains step-by-step instructions. Prerequisites include verification commands — run these first to confirm dependencies are met.
+
+## Session Management
+
+**Before starting work:** Read `SESSION_CONTEXT.md` to understand the current state from the previous session.
+
+**After completing work:** Update `SESSION_CONTEXT.md` with:
+- What was completed this session
+- Current task status
+- Any blockers or issues encountered
+- Notes for the next session
+
+This ensures continuity between sessions when working with different LLMs.
+
 ## Access
 
 - SSH: `ssh admin@192.168.1.5` — key-based only, password auth is disabled.
@@ -84,14 +111,14 @@ Tasks marked `n/a` in the Ansible column are intentionally not Ansible-managed (
 
 After updating either column, commit:
 ```bash
-cd ~/Git/pi
+cd .
 git add ROADMAP.md
 git commit -m "roadmap: mark P[N]-[NN] done/ansible"
 ```
 
 ## Ansible
 
-Playbook root: `~/Git/pi/ansible/`
+Playbook root: `./ansible/`
 
 | Path | Purpose |
 |------|---------|

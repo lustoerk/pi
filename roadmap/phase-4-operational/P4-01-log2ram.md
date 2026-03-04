@@ -26,7 +26,7 @@ repository. After installation, a new Ansible role should be created to manage i
 **Where:** Mac
 
 ```bash
-bash ~/Git/pi/scripts/backup.sh
+bash ../../scripts/backup.sh
 ```
 
 **Expected output:**
@@ -165,7 +165,7 @@ log2ram         128M  ...M  ...M  ...% /var/log
 
 **Where:** Mac
 
-Add the following tasks to `~/Git/pi/ansible/roles/security/tasks/main.yml` (append after
+Add the following tasks to `../../ansible/roles/security/tasks/main.yml` (append after
 the UFW enable task):
 
 ```yaml

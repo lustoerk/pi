@@ -1,0 +1,54 @@
+# Session Context
+
+This file captures the current state of work for resuming between sessions. Update this at the end of every session.
+
+## Current Focus
+
+**Phase:** 1 - Ansible Foundation  
+**Task:** P1-01 - Create inventory.yml + ansible.cfg  
+**Status:** Not Started  
+
+## Work Completed This Session
+
+- [x] Phase 0 archived to `history/`
+- [x] Directory structure created (`ansible/`, `history/`)
+- [x] Paths standardized to relative references
+- [x] ROADMAP.md updated with current status
+- [x] SESSION_CONTEXT.md created
+- [x] P1-00: Ansible installed on Mac (version 2.20.3)
+- [x] P1-00: SSH connectivity verified
+- [x] P1-00: Ansible ping to Pi successful (pong received)
+- [x] P1-00: community.general collection installed
+
+## Blockers / Issues
+
+None currently.
+
+## Next Steps
+
+1. Run P1-01: Create `ansible/inventory.yml`
+2. Run P1-02: Create `ansible/ansible.cfg`, `ansible/site.yml`, `ansible/group_vars/pi/vars.yml`
+3. Proceed to Phase 2: Create Unbound and Pi-hole roles
+
+## Notes for Next Session
+
+- Ansible is ready and can connect to the Pi
+- SSH key loaded: ~/.ssh/id_rsa_pi
+- Working directory: /Users/lucas/IdeaProjects/pi
+
+## Notes for Next Session
+
+- Pi is already manually configured with Pi-hole, Unbound, SSH hardening
+- This roadmap captures manual config into Ansible roles
+- Don't modify Pi directly; create Ansible roles instead
+- Scripts in `scripts/` are legacy; will be replaced by roles
+
+---
+
+## Session History (Reverse Chronological)
+
+### 2026-03-04 - Initial Setup
+- Created repo structure
+- Documented migration strategy
+- Moved Phase 0 to history
+- Next: Install Ansible (P1-00)

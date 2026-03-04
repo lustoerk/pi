@@ -131,7 +131,7 @@ gpu=...M
 
 **Where:** Mac
 
-Open `~/Git/pi/README.md` and add a new `## Hardware` section after the existing
+Open `../../README.md` and add a new `## Hardware` section after the existing
 `## Current Overview` section. Fill in the values gathered in Steps 1-5:
 
 ```markdown

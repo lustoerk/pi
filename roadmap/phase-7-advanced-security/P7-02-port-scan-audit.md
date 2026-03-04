@@ -123,7 +123,7 @@ step — the TCP DNS check in Step 2 is sufficient to confirm Pi-hole is respond
 
 **Where:** Mac
 
-Update `~/Git/pi/README.md` — find the "Monthly Maintenance" section and add:
+Update `../../README.md` — find the "Monthly Maintenance" section and add:
 
 ```
 6. `nmap -sV -p- --open 192.168.1.5` (from Mac) — verify no unexpected ports are open.
@@ -137,7 +137,7 @@ Update `~/Git/pi/README.md` — find the "Monthly Maintenance" section and add:
 **Where:** Mac
 
 ```bash
-cd ~/Git/pi
+cd ../..
 git add README.md
 git commit -m "docs: add port scan step to monthly maintenance"
 ```

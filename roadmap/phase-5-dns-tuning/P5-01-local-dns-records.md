@@ -105,7 +105,7 @@ These allow `files.hole` to resolve to the same IP as `nas.hole` without duplica
 The custom DNS records are stored in `/etc/pihole/custom.list` on the Pi. Capture it:
 
 ```bash
-scp admin@192.168.1.5:/etc/pihole/custom.list ~/Git/pi/ansible/roles/pihole/files/custom.list
+scp admin@192.168.1.5:/etc/pihole/custom.list ../../ansible/roles/pihole/files/custom.list
 ```
 
 **Notes:** This adds the file to the Ansible Pi-hole role so it can be deployed reproducibly.
@@ -117,7 +117,7 @@ You'll also need to add a task to `roles/pihole/tasks/main.yml` to copy this fil
 
 **Where:** Mac
 
-Add to `~/Git/pi/ansible/roles/pihole/tasks/main.yml`:
+Add to `../../ansible/roles/pihole/tasks/main.yml`:
 
 ```yaml
 - name: Deploy custom local DNS records
@@ -137,7 +137,7 @@ re-run `ansible-playbook site.yml --tags pihole` to deploy.
 
 - [ ] Pi-hole web UI → Local DNS → DNS Records shows all added records
 - [ ] `nslookup <hostname>.hole 192.168.1.5` resolves to the correct IP for each record
-- [ ] `~/Git/pi/ansible/roles/pihole/files/custom.list` exists in repo
+- [ ] `../../ansible/roles/pihole/files/custom.list` exists in repo
 - [ ] Ansible pihole role updated with custom.list copy task
 
 ## Rollback

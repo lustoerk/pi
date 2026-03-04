@@ -134,7 +134,7 @@ Save this list to the repo:
 ```bash
 ssh admin@192.168.1.5 "sqlite3 /etc/pihole/gravity.db \
   'SELECT domain FROM domainlist WHERE type=3 ORDER BY domain;'" \
-  > ~/Git/pi/ansible/roles/pihole/files/regex_deny.list
+  > ../../ansible/roles/pihole/files/regex_deny.list
 ```
 
 ---
@@ -184,7 +184,7 @@ And add a copy task before it:
 - [ ] Pi-hole web UI → Domains → Regex deny shows the added rules
 - [ ] `nslookup stats.doubleclick.net 192.168.1.5` → `0.0.0.0`
 - [ ] `nslookup google.com 192.168.1.5` → real IP (not blocked)
-- [ ] `~/Git/pi/ansible/roles/pihole/files/regex_deny.list` exists in repo
+- [ ] `../../ansible/roles/pihole/files/regex_deny.list` exists in repo
 
 ## Rollback
 

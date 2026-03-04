@@ -26,8 +26,8 @@ P3-02 will each add one role to `roles/`.
 **Where:** Mac
 
 ```bash
-mkdir -p ~/Git/pi/ansible/roles
-mkdir -p ~/Git/pi/ansible/group_vars/pi
+mkdir -p ../../ansible/roles
+mkdir -p ../../ansible/group_vars/pi
 ```
 
 **Expected output:** (none — silent on success)
@@ -38,7 +38,7 @@ mkdir -p ~/Git/pi/ansible/group_vars/pi
 
 **Where:** Mac
 
-Create the file `~/Git/pi/ansible/ansible.cfg` with exactly this content:
+Create the file `../../ansible/ansible.cfg` with exactly this content:
 
 ```ini
 [defaults]
@@ -67,7 +67,7 @@ become_user = root
 
 **Where:** Mac
 
-Create the file `~/Git/pi/ansible/group_vars/pi/vars.yml` with exactly this content:
+Create the file `../../ansible/group_vars/pi/vars.yml` with exactly this content:
 
 ```yaml
 ---
@@ -87,7 +87,7 @@ pi_lan_subnet_v4: "192.168.1.0/24"
 
 **Where:** Mac
 
-Create the file `~/Git/pi/ansible/site.yml` with exactly this content:
+Create the file `../../ansible/site.yml` with exactly this content:
 
 ```yaml
 ---
@@ -118,7 +118,7 @@ Create the file `~/Git/pi/ansible/site.yml` with exactly this content:
 **Where:** Mac
 
 ```bash
-find ~/Git/pi/ansible -type f | sort
+find ../../ansible -type f | sort
 ```
 
 **Expected output:**
@@ -138,7 +138,7 @@ find ~/Git/pi/ansible -type f | sort
 **Where:** Mac
 
 ```bash
-cd ~/Git/pi/ansible
+cd ../../ansible
 ansible-playbook site.yml --syntax-check
 ```
 
@@ -156,16 +156,16 @@ Once roles are created in P2-02 through P3-02 and the inventory resolves, this w
 
 ## Verification Checklist
 
-- [ ] `~/Git/pi/ansible/ansible.cfg` exists with `inventory = inventory.yml` and `become = True`
-- [ ] `~/Git/pi/ansible/site.yml` exists and lists roles: pihole, unbound, security
-- [ ] `~/Git/pi/ansible/group_vars/pi/vars.yml` exists
-- [ ] `find ~/Git/pi/ansible -type f | sort` shows all four files
+- [ ] `../../ansible/ansible.cfg` exists with `inventory = inventory.yml` and `become = True`
+- [ ] `../../ansible/site.yml` exists and lists roles: pihole, unbound, security
+- [ ] `../../ansible/group_vars/pi/vars.yml` exists
+- [ ] `find ../../ansible -type f | sort` shows all four files
 - [ ] `ansible-playbook site.yml --syntax-check` exits without an ERROR line
 
 ## Rollback
 
 ```bash
-rm -rf ~/Git/pi/ansible/ansible.cfg ~/Git/pi/ansible/site.yml ~/Git/pi/ansible/group_vars ~/Git/pi/ansible/roles
+rm -rf ../../ansible/ansible.cfg ../../ansible/site.yml ../../ansible/group_vars ../../ansible/roles
 ```
 
 ## Ansible Integration

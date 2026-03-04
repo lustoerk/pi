@@ -125,7 +125,7 @@ Common false positives to watch for: CDN endpoints, update servers, smart home d
 The adlists are stored in Pi-hole's database. Back up the config:
 
 ```bash
-bash ~/Git/pi/scripts/backup.sh
+bash ../../scripts/backup.sh
 ```
 
 **Notes:** The adlist URLs are stored in `/etc/pihole/adlists.list` or the Pi-hole database.

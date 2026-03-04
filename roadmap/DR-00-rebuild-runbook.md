@@ -11,10 +11,10 @@ by running P0-00 through P4-00 in order, then applying the Ansible playbook.
 
 - [ ] P0-00–P4-00 task files exist and have been reviewed
 - [ ] P1-00–P2-03 are complete — Ansible is installed on the Mac and the playbook passes
-- [ ] Mac has `~/Git/pi/` repo cloned and up to date
+- [ ] Mac has `../../` repo cloned and up to date
 - [ ] Mac has `mkcert` installed at `/usr/local/bin/mkcert` (v1.4.4 or later)
 - [ ] Ansible installed on Mac (`ansible --version` works)
-- [ ] Most recent backup exists: `ls ~/Git/pi/backups/` (run `bash ~/Git/pi/scripts/backup.sh` if unsure)
+- [ ] Most recent backup exists: `ls ../../backups/` (run `bash ../../scripts/backup.sh` if unsure)
 
 ## Context
 
@@ -40,14 +40,14 @@ attempt to combine tasks. The sequence is intentional.
 **Where:** Mac
 
 ```bash
-bash ~/Git/pi/scripts/backup.sh
+bash ../../scripts/backup.sh
 ```
 
 **Expected output:**
 ```
 [backup] Starting Pi backup...
 ...
-[backup] Done. Archive saved to ~/Git/pi/backups/...
+[backup] Done. Archive saved to ../../backups/...
 ```
 
 **Notes:** Skip this step if the Pi is already unresponsive.
@@ -166,7 +166,7 @@ Follow all steps in [P4-00: Deploy Scripts and .bashrc](b8-deploy-scripts.md).
 **Where:** Mac
 
 ```bash
-cd ~/Git/pi/ansible
+cd ../../ansible
 ansible-playbook site.yml --check --diff
 ```
 
@@ -187,7 +187,7 @@ before running the real playbook.
 **Where:** Mac
 
 ```bash
-cd ~/Git/pi/ansible
+cd ../../ansible
 ansible-playbook site.yml
 ```
 
@@ -208,7 +208,7 @@ failures, do NOT proceed — diagnose using the role-specific task files (P2-00,
 **Where:** Mac
 
 ```bash
-cd ~/Git/pi/ansible
+cd ../../ansible
 ansible-playbook site.yml
 ```
 
@@ -267,7 +267,7 @@ ssh admin@192.168.1.5 'systemctl is-active pihole-FTL unbound ssh ufw fail2ban'
 **Where:** Mac
 
 ```bash
-cd ~/Git/pi
+cd ../..
 git add ROADMAP.md
 git commit -m "roadmap: mark DR-00 complete (rebuild verified)"
 ```

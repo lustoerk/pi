@@ -10,7 +10,9 @@ the Ansible role that manages it going forward.
 ## Prerequisites
 
 - [ ] P2-00 — Unbound is installed and responding on `127.0.0.1:5335`.
+  - **Verify:** `ssh admin@192.168.1.5 'dig @127.0.0.1 -p 5335 google.com +short'` returns an IP address
 - [ ] P1-02 — Playbook structure exists at `ansible/`.
+  - **Verify:** `ls ./ansible/ansible.cfg ./ansible/site.yml` shows both files exist
 
 ## Context
 
@@ -133,7 +135,7 @@ sudo systemctl restart dhcpcd
 **Where:** Mac
 
 ```bash
-cd ~/Git/pi/ansible
+cd ../../ansible
 ansible-galaxy role init roles/pihole
 ```
 
@@ -145,7 +147,7 @@ ansible-galaxy role init roles/pihole
 
 ```bash
 scp admin@192.168.1.5:/etc/pihole/pihole.toml \
-    ~/Git/pi/ansible/roles/pihole/templates/pihole.toml.j2
+    ../../ansible/roles/pihole/templates/pihole.toml.j2
 ```
 
 Open the template and replace these hardcoded values with Jinja2 variables:

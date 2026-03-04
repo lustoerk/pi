@@ -154,9 +154,9 @@ journalctl -u pi-maintenance.service --no-pager | tail -30
 
 ```bash
 scp admin@192.168.1.5:/etc/systemd/system/pi-maintenance.service \
-    ~/Git/pi/scripts/pi-maintenance.service
+    ../../scripts/pi-maintenance.service
 scp admin@192.168.1.5:/etc/systemd/system/pi-maintenance.timer \
-    ~/Git/pi/scripts/pi-maintenance.timer
+    ../../scripts/pi-maintenance.timer
 ```
 
 **Notes:** Keep the unit files in `scripts/` so they're version-controlled and can be
@@ -168,7 +168,7 @@ deployed via Ansible.
 
 **Where:** Mac
 
-Add the following to `~/Git/pi/ansible/roles/security/tasks/main.yml`:
+Add the following to `../../ansible/roles/security/tasks/main.yml`:
 
 ```yaml
 # --- Maintenance timer ---

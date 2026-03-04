@@ -3,8 +3,43 @@
 Each `.md` file in the phase subdirectories is a self-contained task with step-by-step
 instructions designed to be executed by an LLM agent (Claude) without needing additional research.
 
+## Purpose
+
+**The roadmap creates Ansible automation.** Each task results in:
+- Ansible roles/tasks in `./ansible/roles/`
+- Playbook updates in `./ansible/site.yml`
+- Validation that the automation works
+
+**Important:** The Pi already has Pi-hole, Unbound, SSH hardening, Fail2ban, and UFW running.
+These tasks **capture** that configuration into Ansible — they don't re-install from scratch.
+Whether a resource exists or not is irrelevant; the goal is idempotent Ansible roles.
+
 See `TEMPLATE.md` for the canonical task file format.
 See `../ROADMAP.md` for the full phase list, status tracking, and dependency graph.
+See `../SCRIPTS_MIGRATION.md` for how legacy scripts map to roadmap tasks.
+
+---
+
+## Directory Structure
+
+```
+repo/
+├── roadmap/          # Active tasks (not yet completed)
+│   ├── phase-1-ansible-foundation/
+│   ├── phase-2-core-dns/
+│   └── ...
+├── history/          # Completed tasks (archived)
+│   └── phase-0-pre-ansible/
+└── scripts/          # Legacy scripts (being replaced by Ansible)
+```
+
+### What goes where?
+
+- **`roadmap/`** — Tasks that are planned or in progress. When a phase is fully complete (both "Done" and "Ansible" columns in ROADMAP.md are checked), it moves to `history/`.
+  
+- **`history/`** — Completed phases. These are read-only archives showing what was done. See `history/README.md` for details.
+
+- **`scripts/`** — Legacy shell scripts used before Ansible. These are being replaced by roadmap tasks. See `SCRIPTS_MIGRATION.md` for the mapping.
 
 ---
 
@@ -16,9 +51,19 @@ Follow these rules every time you execute a task file.
 
 1. **Check prerequisites.** Open each file listed under "Prerequisites" and confirm
    its verification checklist passes. Do not start if prerequisites are not complete.
+   
+   **To verify a prerequisite:**
+   ```bash
+   # Check if already completed
+   ssh admin@192.168.1.5 '<verification command>'
+   
+   # Or check if task file is in history
+   ls history/phase-X-<name>/
+   ```
+
 2. **Run a backup for any task that modifies the Pi.**
    ```bash
-   bash ~/Git/pi/scripts/backup.sh
+   bash ../../scripts/backup.sh
    ```
    Run this from the Mac before touching the Pi.
 
@@ -38,9 +83,19 @@ Follow these rules every time you execute a task file.
 7. **Mark the task complete in ROADMAP.md.** Change `[ ]` to `[x]` for the task row.
 8. **Commit the change.**
    ```bash
-   cd ~/Git/pi
+   cd ../..
    git add ROADMAP.md
-   git commit -m "roadmap: mark P[phase]-[nn] complete"
+   git commit -m "roadmap: mark P[phase]-[NN] complete"
+   ```
+
+### When a phase is fully complete
+
+9. **Move the phase to history:**
+   ```bash
+   cd ../..
+   mv roadmap/phase-X-<name> history/
+   git add ROADMAP.md history/
+   git commit -m "roadmap: archive phase X as complete"
    ```
 
 ---
@@ -70,13 +125,10 @@ All safety rules from `AGENTS.md` apply here. Key reminders:
 
 ## Task File Index
 
-```
-phase-0-pre-ansible/
-  P0-00-flash-sd-card.md
-  P0-01-static-ip.md
-  P0-02-debian12-upgrade.md
+### Active (in `roadmap/`)
 
-phase-1-ansible-foundation/
+```
+phase-1-ansible-foundation/     # Current focus
   P1-00-install-ansible.md
   P1-01-create-inventory.md
   P1-02-create-playbook-structure.md
@@ -122,3 +174,21 @@ phase-8-networking/
 DR-00-rebuild-runbook.md    (full disaster recovery runbook)
 CB-00-cloud-backup.md       (Mac-side Backblaze B2 backup, independent)
 ```
+
+### Completed (in `history/`)
+
+```
+phase-0-pre-ansible/        # Pi was manually set up before Ansible migration
+  P0-00-flash-sd-card.md
+  P0-01-static-ip.md
+  P0-02-debian12-upgrade.md
+```
+
+---
+
+## Current Status
+
+**Phase 1 is the current focus.** Ansible directory structure exists but is empty. 
+Next step: Create inventory, ansible.cfg, and site.yml per P1-01 and P1-02.
+
+**Phase 0 is archived in `history/`** — the Pi was manually configured before this migration project began.

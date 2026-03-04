@@ -34,7 +34,7 @@ is deployed to the Pi via the security role (P4-00 Ansible integration).
 **Where:** Mac
 
 ```bash
-cd ~/Git/pi/ansible
+cd ../../ansible
 ansible-galaxy role init roles/security
 ```
 
@@ -51,7 +51,7 @@ ansible-galaxy role init roles/security
 
 ```bash
 scp admin@192.168.1.5:/etc/ssh/sshd_config.d/99-hardening.conf \
-    ~/Git/pi/ansible/roles/security/templates/99-hardening.conf.j2
+    ../../ansible/roles/security/templates/99-hardening.conf.j2
 ```
 
 **Expected output:**
@@ -67,7 +67,7 @@ scp admin@192.168.1.5:/etc/ssh/sshd_config.d/99-hardening.conf \
 
 ```bash
 scp admin@192.168.1.5:/etc/fail2ban/jail.local \
-    ~/Git/pi/ansible/roles/security/templates/jail.local.j2
+    ../../ansible/roles/security/templates/jail.local.j2
 ```
 
 **Expected output:**
@@ -81,7 +81,7 @@ jail.local                                 100%  ...
 
 **Where:** Mac
 
-Replace the contents of `~/Git/pi/ansible/roles/security/tasks/main.yml` with:
+Replace the contents of `../../ansible/roles/security/tasks/main.yml` with:
 
 ```yaml
 ---
@@ -187,7 +187,7 @@ The `community.general.ufw` module is idempotent — running it multiple times i
 
 **Where:** Mac
 
-Replace the contents of `~/Git/pi/ansible/roles/security/handlers/main.yml` with:
+Replace the contents of `../../ansible/roles/security/handlers/main.yml` with:
 
 ```yaml
 ---
@@ -211,7 +211,7 @@ Replace the contents of `~/Git/pi/ansible/roles/security/handlers/main.yml` with
 **Where:** Mac
 
 ```bash
-cd ~/Git/pi/ansible
+cd ../../ansible
 ansible-playbook site.yml --tags security --check --diff
 ```
 
@@ -226,7 +226,7 @@ SSH config can lock you out of the Pi. Verify the template content exactly match
 **Where:** Mac
 
 ```bash
-cd ~/Git/pi/ansible
+cd ../../ansible
 ansible-playbook site.yml --tags security
 ```
 
@@ -235,8 +235,8 @@ restarted with a bad config, you need the existing session to fix it.
 
 ## Verification Checklist
 
-- [ ] `~/Git/pi/ansible/roles/security/templates/99-hardening.conf.j2` exists
-- [ ] `~/Git/pi/ansible/roles/security/templates/jail.local.j2` exists
+- [ ] `../../ansible/roles/security/templates/99-hardening.conf.j2` exists
+- [ ] `../../ansible/roles/security/templates/jail.local.j2` exists
 - [ ] `ansible-playbook site.yml --tags security --check` exits with `failed=0`
 - [ ] After real run: `ssh admin@192.168.1.5 'sudo sshd -T | grep passwordauthentication'` → `passwordauthentication no`
 - [ ] `ssh admin@192.168.1.5 'sudo fail2ban-client status sshd'` → shows jail is active with banned IPs section

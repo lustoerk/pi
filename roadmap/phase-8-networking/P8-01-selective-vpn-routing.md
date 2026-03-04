@@ -34,7 +34,7 @@ a raw WireGuard config with Nord's server public key and endpoint.
 **Where:** Mac
 
 ```bash
-bash ~/Git/pi/scripts/backup.sh
+bash ../../scripts/backup.sh
 ```
 
 **Expected output:**

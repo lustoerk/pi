@@ -185,16 +185,16 @@ to commit the service file to git without exposing the topic.
 
 ```bash
 scp admin@192.168.1.5:/etc/systemd/system/notify-failure@.service \
-    ~/Git/pi/scripts/notify-failure@.service
+    ../../scripts/notify-failure@.service
 
 scp admin@192.168.1.5:/etc/systemd/system/pihole-FTL.service.d/notify.conf \
-    ~/Git/pi/scripts/pihole-FTL-notify.conf
+    ../../scripts/pihole-FTL-notify.conf
 
 scp admin@192.168.1.5:/etc/systemd/system/unbound.service.d/notify.conf \
-    ~/Git/pi/scripts/unbound-notify.conf
+    ../../scripts/unbound-notify.conf
 ```
 
-Add to `~/Git/pi/ansible/roles/security/tasks/main.yml`:
+Add to `../../ansible/roles/security/tasks/main.yml`:
 
 ```yaml
 # --- Service failure notifications ---

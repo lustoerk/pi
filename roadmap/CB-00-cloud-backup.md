@@ -164,7 +164,7 @@ rclone ls b2-pi-crypt:
 
 **Where:** Mac
 
-Open `~/Git/pi/scripts/backup.sh` and add the following block at the end, before the final
+Open `../../scripts/backup.sh` and add the following block at the end, before the final
 `echo` line:
 
 ```bash
@@ -191,7 +191,7 @@ B2 upload is skipped.
 **Where:** Mac
 
 ```bash
-bash ~/Git/pi/scripts/backup.sh
+bash ../../scripts/backup.sh
 ```
 
 **Expected output:**
@@ -209,7 +209,7 @@ bash ~/Git/pi/scripts/backup.sh
 - [ ] `rclone version` runs without error
 - [ ] `rclone lsd b2-pi:` shows the B2 bucket
 - [ ] `rclone ls b2-pi-crypt:` shows config files after upload
-- [ ] `bash ~/Git/pi/scripts/backup.sh` completes with both rsync and B2 upload succeeding
+- [ ] `bash ../../scripts/backup.sh` completes with both rsync and B2 upload succeeding
 - [ ] B2 bucket in the web console shows uploaded files (with encrypted names)
 - [ ] rclone passphrases stored in password manager
 

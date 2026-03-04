@@ -10,6 +10,8 @@ attempts), and configure UFW (block all inbound except LAN-specific ports).
 ## Prerequisites
 
 - [ ] P2-01 — Pi-hole is installed (UFW rules must allow DNS port 53).
+  - **Verify:** `ssh admin@192.168.1.5 'systemctl is-active pihole-FTL'` returns `active`
+  - **Verify:** `ssh admin@192.168.1.5 'pihole -v'` shows Core version
 
 ## Context
 
@@ -198,7 +200,7 @@ Status for the jail: sshd
 First, rsync the scripts directory to the Pi if not already done:
 
 ```bash
-rsync -av ~/Git/pi/scripts/ admin@192.168.1.5:~/pi/scripts/
+rsync -av ../../scripts/ admin@192.168.1.5:~/pi/scripts/
 ```
 
 **Expected output:**

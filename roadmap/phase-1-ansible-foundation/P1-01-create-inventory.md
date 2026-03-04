@@ -24,7 +24,7 @@ also contain the playbooks, roles, and config created in subsequent tasks.
 **Where:** Mac
 
 ```bash
-mkdir -p ~/Git/pi/ansible
+mkdir -p ../../ansible
 ```
 
 **Expected output:** (none — silent on success)
@@ -35,7 +35,7 @@ mkdir -p ~/Git/pi/ansible
 
 **Where:** Mac
 
-Create the file `~/Git/pi/ansible/inventory.yml` with exactly this content:
+Create the file `../../ansible/inventory.yml` with exactly this content:
 
 ```yaml
 ---
@@ -60,7 +60,7 @@ Python 3 at `/usr/bin/python3`. Without this, Ansible may warn about interpreter
 **Where:** Mac
 
 ```bash
-cd ~/Git/pi
+cd ../..
 ansible-inventory -i ansible/inventory.yml --list
 ```
 
@@ -98,7 +98,7 @@ ansible-inventory -i ansible/inventory.yml --list
 **Where:** Mac
 
 ```bash
-cd ~/Git/pi
+cd ../..
 ansible pi -i ansible/inventory.yml -m ping
 ```
 
@@ -112,14 +112,14 @@ raspberrypi | SUCCESS => {
 
 ## Verification Checklist
 
-- [ ] `~/Git/pi/ansible/inventory.yml` exists and contains the YAML shown in Step 2
+- [ ] `../../ansible/inventory.yml` exists and contains the YAML shown in Step 2
 - [ ] `ansible-inventory -i ansible/inventory.yml --list` outputs valid JSON with host `raspberrypi`
 - [ ] `ansible pi -i ansible/inventory.yml -m ping` returns `"ping": "pong"`
 
 ## Rollback
 
 ```bash
-rm ~/Git/pi/ansible/inventory.yml
+rm ../../ansible/inventory.yml
 ```
 
 ## Ansible Integration

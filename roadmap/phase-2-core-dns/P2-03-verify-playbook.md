@@ -28,7 +28,7 @@ passes, Phase 1-5 tasks can be implemented as additional Ansible roles.
 **Where:** Mac
 
 ```bash
-bash ~/Git/pi/scripts/backup.sh
+bash ../../scripts/backup.sh
 ```
 
 **Expected output:**
@@ -45,7 +45,7 @@ bash ~/Git/pi/scripts/backup.sh
 **Where:** Mac
 
 ```bash
-cd ~/Git/pi/ansible
+cd ../../ansible
 ansible-playbook site.yml --check --diff
 ```
 
@@ -66,7 +66,7 @@ before proceeding to the real run. Do not continue if `failed > 0`.
 **Where:** Mac
 
 ```bash
-cd ~/Git/pi/ansible
+cd ../../ansible
 ansible-playbook site.yml
 ```
 
@@ -85,7 +85,7 @@ All tasks should be `ok` (not `changed`) since the Pi is already in the correct 
 **Where:** Mac
 
 ```bash
-cd ~/Git/pi/ansible
+cd ../../ansible
 ansible-playbook site.yml
 ```
 
@@ -140,7 +140,7 @@ ssh admin@192.168.1.5 'sudo fail2ban-client status sshd'
 **Where:** Mac
 
 ```bash
-cd ~/Git/pi
+cd ../..
 git add ansible/
 git status
 ```

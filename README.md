@@ -59,7 +59,7 @@ All scripts live in `scripts/` and should be kept in sync with the Pi via git.
 
 **Recommended monthly routine:**
 1. `ssh admin@192.168.1.5 'sudo bash ~/pi/scripts/update.sh'`
-2. `bash ~/Git/pi/scripts/backup.sh` (from Mac)
+2. `bash ./scripts/backup.sh` (from Mac)
 3. `ssh admin@192.168.1.5 'bash ~/pi/scripts/check_health.sh'`
 4. `sudo vcgencmd get_throttled` on Pi — confirm `0x0`
 5. Review Pi-hole Top Blocked Domains in the web UI

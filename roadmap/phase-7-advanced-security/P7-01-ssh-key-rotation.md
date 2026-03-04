@@ -28,7 +28,7 @@ helper script and documents a recommended rotation cadence in the README.
 **Where:** Mac
 
 ```bash
-bash ~/Git/pi/scripts/backup.sh
+bash ../../scripts/backup.sh
 ```
 
 **Expected output:**
@@ -204,7 +204,7 @@ system that used the same key. After 30 days: `rm -rf ~/.ssh/retired/`.
 **Where:** Mac
 
 ```bash
-cat > ~/Git/pi/scripts/rotate_ssh_key.sh << 'SCRIPT'
+cat > ../../scripts/rotate_ssh_key.sh << 'SCRIPT'
 #!/usr/bin/env bash
 # rotate_ssh_key.sh — Generate a new Ed25519 key, add to Pi, verify, then prompt to remove old.
 # Usage: bash scripts/rotate_ssh_key.sh
@@ -232,7 +232,7 @@ echo "  2. Remove old public key from Pi: ssh ${PI_HOST} 'nano ~/.ssh/authorized
 echo "  3. Test: ssh ${PI_HOST} 'echo ok'"
 echo "  4. Archive old key: mv ~/.ssh/<old_key>* ~/.ssh/retired/"
 SCRIPT
-chmod +x ~/Git/pi/scripts/rotate_ssh_key.sh
+chmod +x ../../scripts/rotate_ssh_key.sh
 ```
 
 ---
@@ -241,7 +241,7 @@ chmod +x ~/Git/pi/scripts/rotate_ssh_key.sh
 
 **Where:** Mac
 
-Update `~/Git/pi/README.md` under the "Maintenance" section to add:
+Update `../../README.md` under the "Maintenance" section to add:
 
 ```
 ### SSH Key Rotation
@@ -258,7 +258,7 @@ Update `~/Git/pi/README.md` under the "Maintenance" section to add:
 **Where:** Mac
 
 ```bash
-cd ~/Git/pi
+cd ../..
 git add scripts/rotate_ssh_key.sh
 git commit -m "scripts: add rotate_ssh_key.sh helper"
 ```
@@ -268,7 +268,7 @@ git commit -m "scripts: add rotate_ssh_key.sh helper"
 - [ ] `ssh admin@192.168.1.5 'echo ok'` → `ok` (using new key, no password prompt)
 - [ ] `ssh admin@192.168.1.5 'grep -c "" ~/.ssh/authorized_keys'` → `1` (old key removed)
 - [ ] `ls ~/.ssh/retired/` → old key files present (not deleted yet)
-- [ ] `ls ~/Git/pi/scripts/rotate_ssh_key.sh` → script exists and is executable
+- [ ] `ls ../../scripts/rotate_ssh_key.sh` → script exists and is executable
 - [ ] `systemctl is-active pihole-FTL unbound ssh ufw fail2ban` → all `active`
 
 ## Rollback

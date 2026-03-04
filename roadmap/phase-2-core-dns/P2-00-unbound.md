@@ -136,7 +136,7 @@ dig sigok.verteiltesysteme.net @127.0.0.1 -p 5335
 **Where:** Mac
 
 ```bash
-cd ~/Git/pi/ansible
+cd ../../ansible
 ansible-galaxy role init roles/unbound
 ```
 
@@ -148,7 +148,7 @@ ansible-galaxy role init roles/unbound
 
 ```bash
 scp admin@192.168.1.5:/etc/unbound/unbound.conf.d/pi-hole.conf \
-    ~/Git/pi/ansible/roles/unbound/templates/pi-hole.conf.j2
+    ../../ansible/roles/unbound/templates/pi-hole.conf.j2
 ```
 
 Open the template and replace the hardcoded port with a variable:

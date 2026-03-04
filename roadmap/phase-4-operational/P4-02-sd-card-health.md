@@ -85,7 +85,7 @@ If errors are present, the output will show lines like:
 
 **Where:** Mac
 
-Open `~/Git/pi/scripts/check_health.sh` and add the following block after the `-- SD Card Throttle --` section:
+Open `../../scripts/check_health.sh` and add the following block after the `-- SD Card Throttle --` section:
 
 ```bash
 echo ""
@@ -116,7 +116,7 @@ fi
 **Where:** Mac
 
 ```bash
-rsync -av ~/Git/pi/scripts/check_health.sh admin@192.168.1.5:~/pi/scripts/check_health.sh
+rsync -av ../../scripts/check_health.sh admin@192.168.1.5:~/pi/scripts/check_health.sh
 ```
 
 **Expected output:**
@@ -158,7 +158,7 @@ bash ~/pi/scripts/check_health.sh 2>&1 | grep -A 10 "SD Card"
 Remove the SD health block added in Step 4 from `check_health.sh` and redeploy:
 
 ```bash
-rsync -av ~/Git/pi/scripts/check_health.sh admin@192.168.1.5:~/pi/scripts/check_health.sh
+rsync -av ../../scripts/check_health.sh admin@192.168.1.5:~/pi/scripts/check_health.sh
 ```
 
 ## Ansible Integration

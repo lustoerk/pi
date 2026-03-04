@@ -29,7 +29,7 @@ external host. Uptime Kuma stores its data in a local SQLite database at
 **Where:** Mac
 
 ```bash
-bash ~/Git/pi/scripts/backup.sh
+bash ../../scripts/backup.sh
 ```
 
 **Expected output:**
