@@ -54,7 +54,7 @@ Tasks that are intentionally never Ansible-managed are marked `n/a`.
 | ID | Task | Effort | Risk | Done |
 |----|------|--------|------|------|
 | P1-00 | Install Ansible on Mac | low | low | [x] |
-| P1-01 | Create inventory.yml + ansible.cfg | low | low | [ ] |
+| P1-01 | Create inventory.yml + ansible.cfg | low | low | [x] |
 | P1-02 | Create playbook structure (site.yml, group_vars, roles) | low | low | [ ] |
 
 **Phase verification:** `ansible all -m ping` returns `pong`.

@@ -5,7 +5,7 @@ This file captures the current state of work for resuming between sessions. Upda
 ## Current Focus
 
 **Phase:** 1 - Ansible Foundation  
-**Task:** P1-01 - Create inventory.yml + ansible.cfg  
+**Task:** P1-02 - Create playbook structure  
 **Status:** Not Started  
 
 ## Work Completed This Session
@@ -19,6 +19,9 @@ This file captures the current state of work for resuming between sessions. Upda
 - [x] P1-00: SSH connectivity verified
 - [x] P1-00: Ansible ping to Pi successful (pong received)
 - [x] P1-00: community.general collection installed
+- [x] P1-01: Created `ansible/inventory.yml` with Pi host definition
+- [x] P1-01: Inventory parsing verified (JSON output valid)
+- [x] P1-01: Connectivity test via inventory successful
 
 ## Blockers / Issues
 
@@ -26,14 +29,15 @@ None currently.
 
 ## Next Steps
 
-1. Run P1-01: Create `ansible/inventory.yml`
-2. Run P1-02: Create `ansible/ansible.cfg`, `ansible/site.yml`, `ansible/group_vars/pi/vars.yml`
+1. Run P1-02: Create `ansible/ansible.cfg`, `ansible/site.yml`, `ansible/group_vars/pi/vars.yml`
+2. Verify playbook structure with syntax check
 3. Proceed to Phase 2: Create Unbound and Pi-hole roles
 
 ## Notes for Next Session
 
-- Ansible is ready and can connect to the Pi
-- SSH key loaded: ~/.ssh/id_rsa_pi
+- Inventory file ready at `ansible/inventory.yml`
+- Can test with: `ansible pi -i ansible/inventory.yml -m ping`
+- SSH key: ~/.ssh/id_rsa_pi
 - Working directory: /Users/lucas/IdeaProjects/pi
 
 ## Notes for Next Session
