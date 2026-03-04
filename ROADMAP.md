@@ -36,9 +36,9 @@ Tasks that are intentionally never Ansible-managed are marked `n/a`.
 
 | ID | Task | Effort | Risk | Done |
 |----|------|--------|------|------|
-| P0-00 | Flash SD card (Raspberry Pi OS Lite) | low | low | [x] |
-| P0-01 | Static IP configuration | low | low | [x] |
-| P0-02 | Debian 12 (bookworm) upgrade | low | low | [x] |
+| P0-00 | Flash SD card (Raspberry Pi OS Lite) | low | low | [ ] |
+| P0-01 | Static IP configuration | low | low | [ ] |
+| P0-02 | Debian 12 (bookworm) upgrade | low | low | [ ] |
 
 **Phase verification:** `ssh admin@192.168.1.5 python3 --version` succeeds.
 
