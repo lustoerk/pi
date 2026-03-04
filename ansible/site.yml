@@ -1,0 +1,9 @@
+---
+- name: Apply all Pi configuration roles
+  hosts: pi
+  become: true
+  gather_facts: true
+  roles:
+    - pihole
+    - unbound
+    - security

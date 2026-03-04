@@ -6,7 +6,7 @@ This file captures the current state of work for resuming between sessions. Upda
 
 **Phase:** 1 - Ansible Foundation  
 **Task:** P1-02 - Create playbook structure  
-**Status:** Not Started  
+**Status:** Completed  
 
 ## Work Completed This Session
 
@@ -29,9 +29,8 @@ None currently.
 
 ## Next Steps
 
-1. Run P1-02: Create `ansible/ansible.cfg`, `ansible/site.yml`, `ansible/group_vars/pi/vars.yml`
-2. Verify playbook structure with syntax check
-3. Proceed to Phase 2: Create Unbound and Pi-hole roles
+1. Verify playbook syntax (`ansible-playbook ansible/site.yml --syntax-check`)
+2. Proceed to Phase 2 – start with Unbound role (P2-00)
 
 ## Notes for Next Session
 
