@@ -5,7 +5,7 @@ This repo tracks configuration, scripts, and documentation for the Raspberry Pi 
 ## Access
 
 - SSH: `ssh admin@192.168.1.5` — key-based only, password auth is disabled.
-- Pi-hole web UI: `http://192.168.1.5/admin` or `https://192.168.1.5:8443`
+- Pi-hole web UI: `pi.hole` or `https://192.168.1.5`
 - Read the README before any session; it is the source of truth for current versions and config.
 
 ## Repo layout
@@ -39,6 +39,52 @@ rsync -av scripts/ admin@192.168.1.5:~/pi/scripts/
 3. `nslookup doubleclick.net 192.168.1.5` — returns `0.0.0.0`
 4. `sudo sshd -T | grep passwordauthentication` — must be `no`
 5. `sudo fail2ban-client status sshd` — jail active
+
+## Roadmap tasks
+
+Task files are in `roadmap/`. Each is a self-contained, LLM-executable step-by-step guide.
+See `roadmap/README.md` for execution rules (backup first, compare output, verify checklist).
+See `ROADMAP.md` for the full task list and current status.
+
+To resume work: open `ROADMAP.md`, find the next task where **Done** or **Ansible** is `[ ]`,
+open its file, and follow the steps.
+
+**Prerequisite for Phases 4–8:** Phase 3 must be complete (security hardening + Ansible roles verified).
+P8-01 additionally depends on P8-00.
+
+### Updating task status in ROADMAP.md
+
+ROADMAP.md has two status columns per task. Update them at these exact moments:
+
+| Column | When to mark `[x]` |
+|--------|---------------------|
+| **Done** | After completing all steps in the task file and the verification checklist passes. This means the change is live on the Pi. |
+| **Ansible** | After the Ansible role/tasks for this concern exist in `ansible/`, have been run with `ansible-playbook site.yml --check` (no failures), and then applied for real with `changed=0` on a second run. |
+
+Tasks marked `n/a` in the Ansible column are intentionally not Ansible-managed (see task file for reason).
+
+After updating either column, commit:
+```bash
+cd ~/Git/pi
+git add ROADMAP.md
+git commit -m "roadmap: mark P[N]-[NN] done/ansible"
+```
+
+## Ansible
+
+Playbook root: `~/Git/pi/ansible/`
+
+| Path | Purpose |
+|------|---------|
+| `ansible/inventory.yml` | Pi host definition |
+| `ansible/site.yml` | Main playbook (imports all roles) |
+| `ansible/group_vars/pi/vars.yml` | Pi-specific variables |
+| `ansible/roles/pihole/` | Pi-hole config management |
+| `ansible/roles/unbound/` | Unbound config management |
+| `ansible/roles/security/` | SSH, Fail2ban, UFW, Log2RAM |
+
+Run a dry-run check: `ansible-playbook ansible/site.yml --check`
+Run for real: `ansible-playbook ansible/site.yml`
 
 ## Key file locations on Pi
 
