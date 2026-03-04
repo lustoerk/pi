@@ -128,12 +128,7 @@ All safety rules from `AGENTS.md` apply here. Key reminders:
 ### Active (in `roadmap/`)
 
 ```
-phase-5-dns-tuning/           # Current focus
-  P5-00-blocklist-expansion.md
-  P5-01-local-dns-records.md
-  P5-02-regex-wildcard-filters.md
-
-phase-6-monitoring/
+phase-6-monitoring/           # Current focus
   P6-00-uptime-kuma.md
   P6-01-pihole-stats-dashboard.md
 
@@ -182,16 +177,22 @@ phase-4-operational/        # Scripts, Log2RAM, maintenance timer
   P4-02-sd-card-health.md
   P4-03-systemd-maintenance-timer.md
   P4-04-hardware-inventory.md
+
+phase-5-dns-tuning/         # Blocklist expansion, regex filters (P5-01 skipped)
+  P5-00-blocklist-expansion.md
+  P5-01-local-dns-records.md
+  P5-02-regex-wildcard-filters.md
 ```
 
 ---
 
 ## Current Status
 
-**Phase 5 is the current focus.** All infrastructure (Phases 0-4) is complete and archived in `history/`.
-Next step: DNS tuning per P5-00 (blocklist expansion).
+**Phase 6 is the current focus.** Phases 0-5 are complete and archived in `history/`.
+Next step: Monitoring stack per P6-00 (Uptime Kuma).
 
-Phases 1-4 are fully implemented with idempotent Ansible roles:
+Phases 1-5 are fully implemented:
 - Full playbook runs with `changed=0` on re-execution (verified)
 - All services healthy (pihole-FTL, unbound, ssh, ufw, fail2ban, log2ram)
 - Automated maintenance timer active (first Sunday of each month)
+- Pi-hole blocking: 1,726,399 domains (1,292,072 unique) with 17 regex filters

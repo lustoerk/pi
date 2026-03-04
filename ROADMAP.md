@@ -111,9 +111,9 @@ Tasks that are intentionally never Ansible-managed are marked `n/a`.
 
 | ID | Task | Effort | Risk | Done | Ansible |
 |----|------|--------|------|------|---------|
-| P5-00 | Blocklist expansion (OISD big + HaGeZi pro+) | low | low | [ ] | [ ] |
+| P5-00 | Blocklist expansion (OISD big + HaGeZi pro+) | low | low | [x] | n/a |
 | P5-01 | Local DNS records for LAN devices (.hole domain) | low | low | [ ] | [ ] |
-| P5-02 | Regex/wildcard deny filters | low | low | [ ] | [ ] |
+| P5-02 | Regex/wildcard deny filters | low | low | [x] | n/a |
 
 **Phase verification:** `pihole -g` completes; `dig nas.hole @192.168.1.5` resolves; regex filters appear in Pi-hole UI; monitor 2 weeks for false positives.
 

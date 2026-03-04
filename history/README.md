@@ -9,6 +9,7 @@ This directory contains completed phases and historical documentation of the Pi'
 - **`phase-2-core-dns/`** — Pi-hole + Unbound DNS setup (completed)
 - **`phase-3-security/`** — SSH hardening, Fail2ban, UFW, unattended upgrades (completed)
 - **`phase-4-operational/`** — Scripts, Log2RAM, maintenance timer, hardware inventory (completed)
+- **`phase-5-dns-tuning/`** — Blocklist expansion, regex filters (partial — P5-01 skipped)
 
 ## Purpose
 
@@ -62,7 +63,13 @@ Operational tooling:
 - SD card health monitoring in check_health.sh
 - Hardware inventory documented in README.md
 
-### Phases 5-8: Planned
+### Phase 5: Partially Complete ✓
+DNS tuning (2/3 tasks completed):
+- **P5-00**: OISD big (+222,926 domains) and HaGeZi pro+ (+213,557 domains) added — 1,726,399 total domains
+- **P5-01**: Local DNS records — SKIPPED (can be done manually via Pi-hole web UI when needed)
+- **P5-02**: Regex deny filters added — 17 total regex filters covering Google ads, analytics, tracking domains
+
+### Phases 6-8: Planned
 All remaining phases are in `roadmap/` awaiting execution.
 
 ## Viewing Historical Tasks

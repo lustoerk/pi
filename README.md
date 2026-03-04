@@ -20,7 +20,7 @@ _Last update: 2026-03-04_
 | SD card | SC64G (SanDisk Ultra) — 64GB |
 | SD card manufacturer ID | 0x000003 |
 | SD card OEM ID | 0x5344 |
-| Power supply | Official Raspberry Pi USB-C 5.1V 3A PSU |
+| Power supply | Official Raspberry Pi USB-C Power Supply 5.1V 3A PSU |
 | Case | Official Raspberry Pi 4 Case (red/white) |
 | Cooling | Passive heatsinks |
 | Typical idle temp | Check with `vcgencmd measure_temp` on Pi |
@@ -39,7 +39,7 @@ _Last update: 2026-03-04_
 - Upstream resolvers defined in `/etc/pihole/pihole.toml` as `127.0.0.1#5335` and `::1#5335` (Unbound)
 - DNSSEC, EDNS Client Subnet, ESNI blocking, and CNAME deep inspection enabled
 - DHCP is done by the FritzBox at `192.168.1.1`
-- Local domain set to `hole`; reverse lookups for `192.168.1.0/24` delegated to `192.168.1.1 (fritz.box)`
+- Local domain set to `hole`; reverse lookups for `192.8.0/24` delegated to `192.168.1.1 (fritz.box)`
 - `pihole status` reports blocking enabled. Web UI: `http://pi.hole` (redirects to HTTPS) → `https://pi.hole/admin`; also reachable via `https://192.168.1.5/admin`
 - TLS: mkcert-issued cert at `/etc/pihole/tls.pem`; covers `pi.hole`, `pi.local`, `192.168.1.5`; valid until Jun 2028. `validity = 0` prevents Pi-hole from auto-regenerating it. Mac trust: run `mkcert -install` once. mkcert CA on Pi at `/usr/local/share/ca-certificates/mkcert-local-ca.crt`.
 - Key files: `/etc/pihole/pihole.toml`, `/var/log/pihole/*`, `/etc/systemd/system/pihole-FTL.service`
@@ -50,12 +50,12 @@ _Last update: 2026-03-04_
 - Pi-hole specific config stored in `/etc/unbound/unbound.conf.d/pi-hole.conf` (loopback interfaces, DNSSEC hardening, private-address filters, EDNS buffer set to 1232).
 - Root trust anchor maintained via `/var/lib/unbound/root.key` through systemd helpers.
 
-### Other Tooling
+## Other Tooling
 - **Fail2ban** installed (`fail2ban` v0.11.2); SSH jail active — 3 failures in 10 min → 1h ban. Config: `/etc/fail2ban/jail.local`.
 - **Log2RAM** installed; journals stored in tmpfs (128M) to reduce SD card wear. Config: `/etc/log2ram.conf`.
 - Docker/Portainer and WireGuard are not installed at present.
 
-### Firewall (UFW)
+## Firewall (UFW)
 - Managed by `/usr/sbin/ufw`; configured using `scripts/configure_ufw.sh` (run with `sudo bash scripts/configure_ufw.sh`).
 - Default policy: deny inbound, allow outbound; logging enabled (low).
 - SSH hardened via `/etc/ssh/sshd_config.d/99-hardening.conf`: password auth disabled, `AllowUsers admin`, `PermitRootLogin no`, `LoginGraceTime 30`, `MaxAuthTries 3`.
@@ -98,6 +98,7 @@ A systemd timer runs `update.sh` automatically on the first Sunday of each month
 ## Items To Clarify / Capture Later
 - Record hardware details: SD card size/age, power supply model, cooling, spare parts.
 - Consider Log2RAM to reduce SD card wear (writes journal to tmpfs, flushes hourly).
+- SSD boot migration (USB SSD boot) – concept from roadmap P8-02, now archived; keep as a future idea.
 
 ## Legacy References
 Curated resources from earlier notes that remain helpful:

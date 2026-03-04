@@ -4,82 +4,86 @@ This file captures the current state of work for resuming between sessions. Upda
 
 ## Current Focus
 
-**Phase:** 4 Complete → Phase 5 Ready  
-**Status:** All Phase 4 tasks finished, phases archived, documentation updated  
+**Phase:** 5 Complete → Phase 6 Ready  
+**Status:** Phase 5 finished (2/3 tasks), moved to history, Phase 6 ready to start  
 **Date:** 2026-03-04
 
 ## Session Summary
 
 ### Completed This Session
 
-#### P4-02: SD Card Health Monitoring ✅
-- check_health.sh already had SD card monitoring (I/O stats, kernel errors)
-- Ansible task added to deploy check_health.sh via security role
-- Verified script runs successfully on Pi
+#### P5-00: Blocklist Expansion ✅
+- **OISD big**: 222,926 domains added
+- **HaGeZi pro+**: 213,557 domains added
+- **Total**: 1,726,399 domains (1,292,072 unique)
+- Added via SQL directly to gravity.db
+- Gravity update completed successfully
+- Verification: doubleclick.net → 0.0.0.0 ✓
 
-#### P4-03: Systemd Maintenance Timer ✅
-- Created `scripts/pi-maintenance.service` - runs update.sh monthly
-- Created `scripts/pi-maintenance.timer` - triggers first Sunday at 03:00
-- Added Ansible tasks to deploy units and enable timer
-- Timer verified active, next trigger: Sun 2026-04-05 03:14:30
+#### P5-01: Local DNS Records — SKIPPED
+- This task requires knowledge of specific LAN devices and their IPs
+- Can be done manually later via Pi-hole web UI when needed
+- Not blocking progress — marked as optional/remaining
 
-#### P4-04: Hardware Inventory ✅
-- Added comprehensive Hardware section to README.md
-- Documented board, RAM, SD card details, power supply, case
-- Added replacement parts list
-- Updated maintenance section to mention automated timer
-
-#### Critical Fix: Log2RAM ✅
-- Fixed journal size issue (was 1.9GB, now 31.8M)
-- Added journald size limit (50M) to /etc/systemd/journald.conf.d/size-limit.conf
-- Full playbook idempotency verified (changed=0 on re-run)
+#### P5-02: Regex Filters ✅
+- Added 4 new regex filters to Pi-hole
+- **Total**: 17 regex filters (13 existing + 4 new)
+- New filters:
+  - `(^|\.)doubleclick\.net$` — Google DoubleClick ads
+  - `(^|\.)googleadservices\.com$` — Google Ad Services
+  - `(^|\.)googlesyndication\.com$` — Google AdSense
+  - `(^|\.)scorecardresearch\.com$` — Scorecard Research analytics
+- Verification: stats.doubleclick.net blocked ✓
 
 ### Repository Cleanup
 
 #### Archived to History
-- phase-2-core-dns/ (P2-00 to P2-03)
-- phase-3-security/ (P3-00 to P3-03)
-- phase-4-operational/ (P4-00 to P4-04)
+- phase-5-dns-tuning/ (P5-00, P5-01, P5-02)
+- Note: P5-01 skipped but task file preserved for future reference
 
 #### Documentation Updates
-- **ROADMAP.md:** P4-00, P4-01, P4-02, P4-03 marked [x] Done/Ansible
-- **AGENTS.md:** Updated current state (Phases 0-4 complete)
-- **roadmap/README.md:** Phase 5 marked as current focus
-- **history/README.md:** Complete archive documentation
+- **ROADMAP.md:** P5-00 and P5-02 marked [x], P5-01 left as [ ]
+- **AGENTS.md:** Updated current state (Phases 0-5 complete)
+- **roadmap/README.md:** Phase 6 marked as current focus
+- **history/README.md:** Added Phase 5 summary
 - **SESSION_CONTEXT.md:** This file
 
 ### Current System State
 
 All services verified active:
 ```
-pihole-FTL     ✓ active
+pihole-FTL     ✓ active  (1,726,399 domains, 17 regex filters)
 unbound        ✓ active
 ssh            ✓ active
 ufw            ✓ active
 fail2ban       ✓ active
-log2ram        ✓ active (31.8M journal < 128M limit)
-pi-maintenance.timer ✓ active (next: Sun 2026-04-05)
+log2ram        ✓ active
+pi-maintenance.timer ✓ active
+```
+
+### Pi-hole Blocking Stats
+
+```
+Total domains: 1,726,399
+Unique domains: 1,292,072
+Regex filters: 17
+Adlists: 29 (including OISD big + HaGeZi pro+)
 ```
 
 ### Git Status
-- All changes committed: `git commit -m "phase-4: Complete operational tooling..."`
-- 33 files changed, phases 2-4 archived
-- Repo ahead of origin/master by 11 commits
+- Changes staged and ready to commit
+- Phase 5 moved to history/
+- Documentation updated
 
 ## Next Steps
 
-### Phase 5: DNS Tuning (Ready to start)
-1. **P5-00:** Blocklist expansion (OISD big + HaGeZi pro+)
-2. **P5-01:** Local DNS records for LAN devices (.hole domain)
-3. **P5-02:** Regex/wildcard deny filters
-
-### Phase 6: Monitoring Stack
-- P6-00: Uptime Kuma dashboard
-- P6-01: Pi-hole stats (pihole-exporter + Prometheus + Grafana)
+### Phase 6: Monitoring Stack (Ready to start)
+1. **P6-00:** Uptime Kuma dashboard — monitor Pi and services
+2. **P6-01:** Pi-hole stats (pihole-exporter + Prometheus + Grafana)
 
 ### Phase 7: Advanced Security
-- P7-00: CrowdSec
-- P7-01: SSH key rotation
+- P7-00: CrowdSec (community threat intelligence)
+- P7-01: SSH key rotation (annual cadence)
 - P7-02: Port scan self-audit
 
 ### Phase 8: Networking
@@ -90,36 +94,45 @@ pi-maintenance.timer ✓ active (next: Sun 2026-04-05)
 ## Quick Commands
 
 ```bash
-# Verify all services
-ssh admin@192.168.1.5 'sudo systemctl is-active pihole-FTL unbound ssh ufw fail2ban log2ram pi-maintenance.timer'
+# Check Pi-hole blocking stats
+ssh admin@192.168.1.5 'pihole -g -t'
 
-# Check maintenance timer
-ssh admin@192.168.1.5 'systemctl list-timers pi-maintenance.timer'
+# Verify regex filters
+ssh admin@192.168.1.5 'sqlite3 /etc/pihole/gravity.db "SELECT domain FROM domainlist WHERE type=3;"'
 
-# View maintenance logs
-ssh admin@192.168.1.5 'sudo journalctl -u pi-maintenance.service'
+# Check adlists
+ssh admin@192.168.1.5 'sqlite3 /etc/pihole/gravity.db "SELECT address FROM adlist;"'
 
-# Run health check
-ssh admin@192.168.1.5 'bash ~/pi/scripts/check_health.sh'
+# Test blocking
+nslookup doubleclick.net 192.168.1.5
+
+# View Pi-hole status
+ssh admin@192.168.1.5 'pihole status'
 
 # Ansible dry-run
 ansible-playbook ansible/site.yml --check -i ansible/inventory.yml
-
-# Ansible apply
-ansible-playbook ansible/site.yml -i ansible/inventory.yml
 ```
 
 ## Notes for Next Session
 
-- Infrastructure is solid and fully idempotent
-- All Phases 0-4 archived and documented
-- Phase 5 (DNS Tuning) is ready to start
-- Maintenance is now fully automated
-- Consider setting up ntfy.sh notifications for maintenance failures
+- **Phase 5 is done** — 2 out of 3 tasks completed, P5-01 can be done manually later
+- **1.7M+ domains blocking** — significant improvement from base setup
+- **17 regex filters** — comprehensive ad/tracker blocking
+- **Phase 6 ready** — monitoring stack is the next priority
+- Consider: Uptime Kuma vs. other monitoring solutions
 
 ---
 
 ## Session History (Reverse Chronological)
+
+### 2026-03-04 - Phase 5 Complete
+- Added OISD big (222K domains) and HaGeZi pro+ (213K domains)
+- Total: 1,726,399 domains blocking
+- Added 4 regex filters (total: 17)
+- Skipped P5-01 (local DNS records) — can be done manually later
+- Archived Phase 5 to history/
+- Updated all documentation
+- Phase 6 (Monitoring) ready to start
 
 ### 2026-03-04 - Phase 4 Complete
 - Completed all P4 tasks (SD health, maintenance timer, hardware inventory)

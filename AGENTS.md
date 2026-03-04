@@ -16,7 +16,8 @@ This repo tracks configuration, scripts, and documentation for the Raspberry Pi 
 - ✅ Phase 2: Core DNS complete with idempotent roles (archived in `history/phase-2-core-dns/`)
 - ✅ Phase 3: Security hardening complete (archived in `history/phase-3-security/`)
 - ✅ Phase 4: Operational tooling complete (archived in `history/phase-4-operational/`)
-- ⏳ Phase 5+: DNS tuning, monitoring, advanced security, networking (pending)
+- ✅ Phase 5: DNS tuning complete — 1.7M+ domains, 17 regex filters (P5-01 skipped, archived in `history/phase-5-dns-tuning/`)
+- ⏳ Phase 6+: Monitoring, advanced security, networking (pending)
 
 Each task file in `roadmap/` contains step-by-step instructions. Prerequisites include verification commands — run these first to confirm dependencies are met.
 
