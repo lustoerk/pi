@@ -66,7 +66,7 @@ Tasks that are intentionally never Ansible-managed are marked `n/a`.
 
 | ID | Task | Effort | Risk | Done | Ansible |
 |----|------|--------|------|------|---------|
-| P2-00 | Unbound: install, configure, and Ansible role | low | low | [ ] | [ ] |
+| P2-00 | Unbound: install, configure, and Ansible role | low | low | [x] | [x] |
 | P2-01 | Pi-hole: install, configure, and Ansible role | medium | medium | [ ] | [ ] |
 | P2-02 | mkcert TLS certificate | low | low | [ ] | n/a |
 | P2-03 | Verify full playbook idempotency (DNS + security) | low | low | [ ] | n/a |

@@ -1,3 +1,21 @@
 ---
-# Placeholder task file for unbound role
-# Add tasks to install and configure Unbound here
+- name: Ensure unbound package is installed
+  ansible.builtin.apt:
+    name: unbound
+    state: present
+    update_cache: true
+
+- name: Deploy pi-hole.conf from template
+  ansible.builtin.template:
+    src: pi-hole.conf.j2
+    dest: /etc/unbound/unbound.conf.d/pi-hole.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Validate and restart unbound
+
+- name: Ensure unbound service is running and enabled
+  ansible.builtin.systemd:
+    name: unbound
+    state: started
+    enabled: true

@@ -1,0 +1,11 @@
+---
+- name: Validate and restart unbound
+  block:
+    - name: Validate unbound config syntax
+      ansible.builtin.command: unbound-checkconf
+      changed_when: false
+
+    - name: Restart unbound
+      ansible.builtin.systemd:
+        name: unbound
+        state: restarted

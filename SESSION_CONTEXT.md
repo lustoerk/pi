@@ -22,6 +22,7 @@ This file captures the current state of work for resuming between sessions. Upda
 - [x] P1-01: Created `ansible/inventory.yml` with Pi host definition
 - [x] P1-01: Inventory parsing verified (JSON output valid)
 - [x] P1-01: Connectivity test via inventory successful
+- [x] P2-00: Unbound role created and applied
 
 ## Blockers / Issues
 
