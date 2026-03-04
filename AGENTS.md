@@ -40,6 +40,17 @@ rsync -av scripts/ admin@192.168.1.5:~/pi/scripts/
 4. `sudo sshd -T | grep passwordauthentication` — must be `no`
 5. `sudo fail2ban-client status sshd` — jail active
 
+## Validation requirements
+When implementing any task from the roadmap, you MUST complete validation before finishing:
+
+1. **Run the full verification checklist** from the task file — every item must pass
+2. **Verify service health**: `systemctl is-active pihole-FTL unbound ssh ufw fail2ban`
+3. **Update ROADMAP.md** status columns (`Done` and/or `Ansible`) immediately after validation
+4. **Run idempotency check** for Ansible changes: `ansible-playbook site.yml --check` then second run for `changed=0`
+
+Do NOT consider a task complete until validation passes. Do NOT skip validation even for "simple" changes.
+                                                                                                                                                                                      
+
 ## Roadmap tasks
 
 Task files are in `roadmap/`. Each is a self-contained, LLM-executable step-by-step guide.
