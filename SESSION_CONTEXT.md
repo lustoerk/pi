@@ -28,6 +28,8 @@ This file captures the current state of work for resuming between sessions. Upda
 
 None currently.
 
+- [x] P2-01: Pi-hole role created and applied
+
 ## Next Steps
 
 1. Verify playbook syntax (`ansible-playbook ansible/site.yml --syntax-check`)

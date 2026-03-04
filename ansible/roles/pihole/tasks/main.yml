@@ -1,3 +1,21 @@
 ---
-# Placeholder task file for pihole role
-# Add tasks to install and configure Pi-hole here
+- name: Ensure pihole-meta package is installed
+  ansible.builtin.apt:
+    name: pihole-meta
+    state: present
+    update_cache: true
+
+- name: Deploy pihole.toml from template
+  ansible.builtin.template:
+    src: pihole.toml.j2
+    dest: /etc/pihole/pihole.toml
+    owner: pihole
+    group: pihole
+    mode: "0640"
+  notify: Restart pihole-FTL
+
+- name: Ensure pihole-FTL service is running and enabled
+  ansible.builtin.systemd:
+    name: pihole-FTL
+    state: started
+    enabled: true
