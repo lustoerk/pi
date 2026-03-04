@@ -4,16 +4,19 @@ This repo tracks configuration, scripts, and documentation for the Raspberry Pi 
 
 ## Current State
 
-**This is a migration-in-progress from manual configuration to full Ansible management.**
+**Phases 0-4 are complete.** The Pi is fully managed by Ansible with idempotent roles.
 
-- **Pi State:** Manually configured and operational (Pi-hole, Unbound, SSH hardening, Fail2ban, UFW are all running)
-- **Ansible State:** Directory structure initialized (`./ansible/`) but NO roles or playbooks created yet
-- **Task Status:** All roadmap tasks are planned but not executed (see ROADMAP.md for current status)
+- **Pi State:** Operational with Pi-hole, Unbound, SSH hardening, Fail2ban, UFW, Log2RAM, and automated maintenance
+- **Ansible State:** Complete infrastructure with 3 roles (pihole, unbound, security) — fully idempotent
+- **Task Status:** Phases 0-4 archived to `history/`. Phases 5-8 pending in `roadmap/`
 
 **Execution Strategy:** Work through ROADMAP.md phases sequentially:
-1. Phase 0 (P0-00 to P0-02): Verify Pi is accessible — already done on live Pi
-2. Phase 1 (P1-00 to P1-02): Set up Ansible control node and create playbook structure
-3. Phase 2+ (P2-00 onwards): Create Ansible roles that capture the current manual configuration
+- ✅ Phase 0: Manual setup (archived in `history/phase-0-pre-ansible/`)
+- ✅ Phase 1: Ansible foundation complete (archived in `history/phase-1-ansible-foundation/`)
+- ✅ Phase 2: Core DNS complete with idempotent roles (archived in `history/phase-2-core-dns/`)
+- ✅ Phase 3: Security hardening complete (archived in `history/phase-3-security/`)
+- ✅ Phase 4: Operational tooling complete (archived in `history/phase-4-operational/`)
+- ⏳ Phase 5+: DNS tuning, monitoring, advanced security, networking (pending)
 
 Each task file in `roadmap/` contains step-by-step instructions. Prerequisites include verification commands — run these first to confirm dependencies are met.
 
@@ -38,14 +41,16 @@ This ensures continuity between sessions when working with different LLMs.
 ## Repo layout
 
 ```
-.bashrc                   deployed to /home/admin/.bashrc on the Pi
-scripts/backup.sh         run from Mac — rsync Teleporter backup to ~/backups/pi/
-scripts/update.sh         run on Pi (sudo) — OS + Pi-hole + gravity update
-scripts/check_health.sh   run on Pi — prints versions, disk, services, bans
-scripts/configure_ufw.sh  run on Pi (sudo) — re-apply UFW rules after prefix changes
+.bashrc                         deployed to /home/admin/.bashrc on the Pi
+scripts/backup.sh               run from Mac — rsync Teleporter backup to ~/backups/pi/
+scripts/update.sh               run on Pi (sudo) — OS + Pi-hole + gravity update
+scripts/check_health.sh         run on Pi — prints versions, disk, services, SD health, bans
+scripts/configure_ufw.sh        run on Pi (sudo) — re-apply UFW rules after prefix changes
+scripts/pi-maintenance.service  systemd service for automated maintenance
+scripts/pi-maintenance.timer    systemd timer (first Sunday of month at 03:00)
 ```
 
-Scripts in this repo are the canonical versions. After editing, deploy to Pi:
+Scripts in this repo are the canonical versions. They are deployed automatically via Ansible (`roles/security/tasks/main.yml`). Manual deployment:
 ```bash
 rsync -av scripts/ admin@192.168.1.5:~/pi/scripts/
 ```
@@ -56,7 +61,7 @@ rsync -av scripts/ admin@192.168.1.5:~/pi/scripts/
 - **During upgrades: keep the SSH session open** and only reboot once all packages are configured cleanly (`sudo dpkg --audit` returns nothing).
 - **`--force-confold`** when running non-interactive apt: preserves custom configs over package defaults.
 - **Do not `git add -A`** — the `.gitignore` excludes databases and keys, but always stage files explicitly.
-- **Verify services** after every change: `systemctl is-active pihole-FTL unbound ssh ufw fail2ban`.
+- **Verify services** after every change: `systemctl is-active pihole-FTL unbound ssh ufw fail2ban log2ram`.
 - The unattended-upgrades config (`/etc/apt/apt.conf.d/51pi-security`) applies security patches only — never do a full unattended upgrade.
 
 ## After any OS or Pi-hole change

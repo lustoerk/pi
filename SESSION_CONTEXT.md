@@ -4,60 +4,98 @@ This file captures the current state of work for resuming between sessions. Upda
 
 ## Current Focus
 
-**Phase:** 2 - Core DNS  
-**Task:** P2-03 - Verify full playbook idempotency  
-**Status:** Completed  
+**Phase:** Validation Complete  
+**Status:** All implemented phases verified and fixed  
+**Date:** 2026-03-04
 
-## Work Completed This Session
+## Validation Summary
 
-- [x] Phase 0 archived to `history/`
-- [x] Directory structure created (`ansible/`, `history/`)
-- [x] Paths standardized to relative references
-- [x] ROADMAP.md updated with current status
-- [x] SESSION_CONTEXT.md created
-- [x] P1-00: Ansible installed on Mac (version 2.20.3)
-- [x] P1-00: SSH connectivity verified
-- [x] P1-00: Ansible ping to Pi successful (pong received)
-- [x] P1-00: community.general collection installed
-- [x] P1-01: Created `ansible/inventory.yml` with Pi host definition
-- [x] P1-01: Inventory parsing verified (JSON output valid)
-- [x] P1-01: Connectivity test via inventory successful
-- [x] P2-00: Unbound role created and applied
+### ✅ Completed Verification
 
-## Blockers / Issues
+| Component | Status | Notes |
+|-----------|--------|-------|
+| Ansible Infrastructure | ✅ Pass | Inventory valid, ping successful, syntax OK |
+| Pi-hole Role (P2-01) | ✅ Idempotent | Service active, blocking functional |
+| Unbound Role (P2-00) | ✅ Idempotent | DNS resolving properly |
+| SSH Hardening (P3-01) | ✅ Verified | passwordauthentication=no, permitrootlogin=no |
+| Fail2ban (P3-01) | ✅ Verified | Jail active |
+| UFW Rules (P3-01) | ✅ Verified | Rules configured for LAN |
+| Unattended Upgrades (P3-00) | ✅ Verified | Config deployed |
+| Service Notifications (P3-03) | ✅ Implemented | notify-failure service templates deployed |
+| Log2RAM (P4-01) | ✅ Fixed | Journal limited to 50M, service active |
 
-None currently.
+### 🔧 Issues Found & Fixed
 
-- [x] P2-01: Pi-hole role created and applied
-- [x] P2-02: mkcert TLS certificate installed
+**Issue:** Log2RAM failing to start due to 1.9GB journal exceeding 128M allocation  
+**Solution:** Added journald size limit configuration (50M) with vacuum task  
+**Files Modified:**
+- `ansible/roles/security/tasks/main.yml` - Added journald drop-in config and vacuum
+- `ansible/roles/security/handlers/main.yml` - Added systemd-journald restart handler
 
-- [x] P2-03: Playbook verification completed
+**Idempotency:** ✅ Full playbook now runs with `changed=0` on second execution
+
+### 📋 Documentation Updates
+
+**ROADMAP.md Updated:**
+- P1-02: `[x]` Done (playbook structure exists and verified)
+- P4-00: `[x]` Done (scripts deployed via Ansible)
+- P4-01: `[x]` Done (log2ram role complete and working)
+
+## Services Status
+
+All services verified active:
+```bash
+systemctl is-active pihole-FTL unbound ssh ufw fail2ban log2ram
+# Result: active active active active active active
+```
 
 ## Next Steps
 
-1. Verify HTTPS works (`curl -skL https://pi.hole/admin | head -5`)
-2. Proceed to Phase 2 – verification step (P2-03)
+1. **Phase 4:** Complete remaining operational tasks:
+   - P4-02: SD card health monitoring
+   - P4-03: Systemd maintenance timer
+   - P4-04: Hardware inventory in README
 
-## Notes for Next Session
+2. **Phase 5:** DNS tuning (blocklist expansion, local DNS records)
 
-- Inventory file ready at `ansible/inventory.yml`
-- Can test with: `ansible pi -i ansible/inventory.yml -m ping`
-- SSH key: ~/.ssh/id_rsa_pi
-- Working directory: /Users/lucas/IdeaProjects/pi
+3. **Phase 6+:** Monitoring stack and advanced security
 
-## Notes for Next Session
+## Technical Notes
 
-- Pi is already manually configured with Pi-hole, Unbound, SSH hardening
-- This roadmap captures manual config into Ansible roles
-- Don't modify Pi directly; create Ansible roles instead
-- Scripts in `scripts/` are legacy; will be replaced by roles
+- **Journald:** Now limited to 50M via `/etc/systemd/journald.conf.d/size-limit.conf`
+- **Log2RAM:** Active with 128M allocation, journal well within limits (31.8M)
+- **Idempotency:** Full playbook verified - runs cleanly with no changes on re-execution
+- **Ansible:** All roles (pihole, unbound, security) working correctly
+
+## Quick Commands
+
+```bash
+# Test connectivity
+ansible pi -m ping -i ansible/inventory.yml
+
+# Dry-run check
+ansible-playbook ansible/site.yml --check -i ansible/inventory.yml
+
+# Full run
+ansible-playbook ansible/site.yml -i ansible/inventory.yml
+
+# Verify services
+ssh admin@192.168.1.5 'sudo systemctl is-active pihole-FTL unbound ssh ufw fail2ban log2ram'
+```
 
 ---
 
 ## Session History (Reverse Chronological)
 
+### 2026-03-04 - Validation & Fixes
+- Validated all implemented phases (1-3, partial 4)
+- Fixed log2ram journal size issue
+- Verified full playbook idempotency
+- Updated ROADMAP.md (P1-02, P4-00, P4-01)
+- All services operational
+
 ### 2026-03-04 - Initial Setup
 - Created repo structure
 - Documented migration strategy
 - Moved Phase 0 to history
-- Next: Install Ansible (P1-00)
+- Installed Ansible

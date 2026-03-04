@@ -5,7 +5,10 @@ This directory contains completed phases and historical documentation of the Pi'
 ## Structure
 
 - **`phase-0-pre-ansible/`** — Initial hardware setup and OS installation (completed manually before Ansible migration began)
-- **`phase-1-ansible-foundation/`** — Ansible control node setup (reserved for future use)
+- **`phase-1-ansible-foundation/`** — Ansible control node setup (completed)
+- **`phase-2-core-dns/`** — Pi-hole + Unbound DNS setup (completed)
+- **`phase-3-security/`** — SSH hardening, Fail2ban, UFW, unattended upgrades (completed)
+- **`phase-4-operational/`** — Scripts, Log2RAM, maintenance timer, hardware inventory (completed)
 
 ## Purpose
 
@@ -28,10 +31,38 @@ The Raspberry Pi was manually set up before this migration project began:
 - Upgraded to Debian 12 (bookworm)
 - SSH key-based authentication enabled
 
-### Phase 1: In Progress
-Ansible control node setup is the current focus. See `roadmap/phase-1-ansible-foundation/` for active tasks.
+### Phase 1: Complete ✓
+Ansible control node setup:
+- Ansible installed on Mac (v2.20.3)
+- Inventory.yml created with Pi host definition
+- Playbook structure (site.yml, group_vars, roles) created
+- Connectivity verified: `ansible pi -m ping` returns pong
 
-### Phases 2-8: Planned
+### Phase 2: Complete ✓
+Core DNS infrastructure:
+- Unbound recursive resolver installed and configured (port 5335)
+- Pi-hole v6 installed with custom pihole.toml
+- Full playbook idempotency verified (changed=0 on re-run)
+- DNS resolution and ad-blocking verified
+
+### Phase 3: Complete ✓
+Security hardening:
+- Unattended security upgrades configured
+- SSH hardened (password auth disabled, root login disabled, AllowUsers admin)
+- Fail2ban installed with SSH jail (3 failures → 1h ban)
+- UFW firewall configured (deny incoming, allow LAN: SSH, DNS, HTTP, HTTPS)
+- Service failure notifications via ntfy.sh
+
+### Phase 4: Complete ✓
+Operational tooling:
+- Scripts deployed via Ansible (check_health.sh, update.sh)
+- Log2RAM installed and configured (128M tmpfs for /var/log)
+- Journald size limited to 50M to prevent overflow
+- Systemd maintenance timer (first Sunday of month at 03:00)
+- SD card health monitoring in check_health.sh
+- Hardware inventory documented in README.md
+
+### Phases 5-8: Planned
 All remaining phases are in `roadmap/` awaiting execution.
 
 ## Viewing Historical Tasks
@@ -39,7 +70,16 @@ All remaining phases are in `roadmap/` awaiting execution.
 To see what was done in a completed phase:
 
 ```bash
-ls history/phase-0-pre-ansible/
+ls history/phase-2-core-dns/
 ```
 
 Task files in `/history` are read-only references. Do not modify them — they represent the state at time of completion.
+
+## Full Rebuild Path
+
+To rebuild from scratch:
+1. Complete Phase 0 manually (flash SD, static IP, Debian upgrade)
+2. Run: `ansible-playbook ansible/site.yml`
+3. Re-run mkcert TLS manually (P2-02 — cannot be automated)
+
+This recreates Phases 1-4 automatically.

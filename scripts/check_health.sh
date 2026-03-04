@@ -39,6 +39,26 @@ echo "-- SD Card Throttle (0x0 = healthy) --"
 vcgencmd get_throttled 2>/dev/null || echo "(vcgencmd not available)"
 
 echo ""
+echo "-- SD Card Health --"
+echo "  I/O stats (/sys/block/mmcblk0/stat):"
+if [[ -f /sys/block/mmcblk0/stat ]]; then
+  read -r reads_ok _ sectors_read _ writes_ok _ sectors_written _ _ _ _ \
+    < /sys/block/mmcblk0/stat
+  echo "    Reads:  ${reads_ok} completed, ${sectors_read} sectors"
+  echo "    Writes: ${writes_ok} completed, ${sectors_written} sectors"
+else
+  echo "    /sys/block/mmcblk0/stat not found (SSD or unusual device?)"
+fi
+
+echo "  Kernel errors (last 5):"
+dmesg_errors=$(dmesg 2>/dev/null | grep -i "mmcblk\|mmc0" | grep -i "error\|fail\|reset\|timeout" | tail -5)
+if [[ -z "$dmesg_errors" ]]; then
+  echo "    none"
+else
+  echo "$dmesg_errors" | sed 's/^/    /'
+fi
+
+echo ""
 echo "-- Pending APT Upgrades --"
 apt list --upgradable 2>/dev/null | grep -v "^Listing" || echo "  none"
 

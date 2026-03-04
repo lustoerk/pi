@@ -128,31 +128,7 @@ All safety rules from `AGENTS.md` apply here. Key reminders:
 ### Active (in `roadmap/`)
 
 ```
-phase-1-ansible-foundation/     # Current focus
-  P1-00-install-ansible.md
-  P1-01-create-inventory.md
-  P1-02-create-playbook-structure.md
-
-phase-2-core-dns/
-  P2-00-unbound.md
-  P2-01-pihole.md
-  P2-02-mkcert-tls.md
-  P2-03-verify-playbook.md
-
-phase-3-security/
-  P3-00-unattended-upgrades.md
-  P3-01-ssh-fail2ban-ufw.md
-  P3-02-role-security.md
-  P3-03-service-notifications.md
-
-phase-4-operational/
-  P4-00-deploy-scripts.md
-  P4-01-log2ram.md
-  P4-02-sd-card-health.md
-  P4-03-systemd-maintenance-timer.md
-  P4-04-hardware-inventory.md
-
-phase-5-dns-tuning/
+phase-5-dns-tuning/           # Current focus
   P5-00-blocklist-expansion.md
   P5-01-local-dns-records.md
   P5-02-regex-wildcard-filters.md
@@ -182,13 +158,40 @@ phase-0-pre-ansible/        # Pi was manually set up before Ansible migration
   P0-00-flash-sd-card.md
   P0-01-static-ip.md
   P0-02-debian12-upgrade.md
+
+phase-1-ansible-foundation/ # Ansible control node setup
+  P1-00-install-ansible.md
+  P1-01-create-inventory.md
+  P1-02-create-playbook-structure.md
+
+phase-2-core-dns/           # Pi-hole + Unbound DNS
+  P2-00-unbound.md
+  P2-01-pihole.md
+  P2-02-mkcert-tls.md
+  P2-03-verify-playbook.md
+
+phase-3-security/           # SSH, Fail2ban, UFW hardening
+  P3-00-unattended-upgrades.md
+  P3-01-ssh-fail2ban-ufw.md
+  P3-02-role-security.md
+  P3-03-service-notifications.md
+
+phase-4-operational/        # Scripts, Log2RAM, maintenance timer
+  P4-00-deploy-scripts.md
+  P4-01-log2ram.md
+  P4-02-sd-card-health.md
+  P4-03-systemd-maintenance-timer.md
+  P4-04-hardware-inventory.md
 ```
 
 ---
 
 ## Current Status
 
-**Phase 1 is the current focus.** Ansible directory structure exists but is empty. 
-Next step: Create inventory, ansible.cfg, and site.yml per P1-01 and P1-02.
+**Phase 5 is the current focus.** All infrastructure (Phases 0-4) is complete and archived in `history/`.
+Next step: DNS tuning per P5-00 (blocklist expansion).
 
-**Phase 0 is archived in `history/`** — the Pi was manually configured before this migration project began.
+Phases 1-4 are fully implemented with idempotent Ansible roles:
+- Full playbook runs with `changed=0` on re-execution (verified)
+- All services healthy (pihole-FTL, unbound, ssh, ufw, fail2ban, log2ram)
+- Automated maintenance timer active (first Sunday of each month)

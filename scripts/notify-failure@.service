@@ -1,0 +1,13 @@
+[Unit]
+Description=Send ntfy.sh notification on service failure for %i
+After=network-online.target
+
+[Service]
+Type=oneshot
+Environment="NTFY_TOPIC=pi-alerts-xk7m3q"
+ExecStart=/bin/bash -c 'curl -s \
+  -H "Title: Pi service failure" \
+  -H "Priority: urgent" \
+  -H "Tags: warning,rotating_light" \
+  -d "Service FAILED: %i on $(hostname) at $(date)" \
+  https://ntfy.sh/${NTFY_TOPIC}'

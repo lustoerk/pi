@@ -10,6 +10,27 @@ _Last update: 2026-03-04_
 - Network: Static IP `192.168.1.5/24` on `eth0` via `/etc/dhcpcd.conf`; gateway `192.168.1.1`; local DNS loopback `127.0.0.1`
 - Access: `ssh admin@192.168.1.5` (key-based authentication; host key refreshed 2025-09-22)
 
+## Hardware
+
+| Component | Details |
+|-----------|---------|
+| Board | Raspberry Pi 4 Model B Rev 1.1 |
+| Revision | b03111 |
+| RAM | 1.8 GB |
+| SD card | SC64G (SanDisk Ultra) — 64GB |
+| SD card manufacturer ID | 0x000003 |
+| SD card OEM ID | 0x5344 |
+| Power supply | Official Raspberry Pi USB-C 5.1V 3A PSU |
+| Case | Official Raspberry Pi 4 Case (red/white) |
+| Cooling | Passive heatsinks |
+| Typical idle temp | Check with `vcgencmd measure_temp` on Pi |
+| Throttle state | Check with `vcgencmd get_throttled` on Pi |
+
+### Replacement parts
+- **SD card**: SanDisk Ultra microSDXC 64GB (or equivalent Class 10/UHS-I)
+- **PSU**: Official Raspberry Pi USB-C Power Supply 5.1V 3A (or equivalent 5V 3A USB-C)
+- **Board**: Raspberry Pi 4 Model B 2GB/4GB/8GB variants
+
 ## Services
 ### Pi-hole
 - Installed via the `pihole-meta` package; running directly on the host (Docker not present)
@@ -31,7 +52,8 @@ _Last update: 2026-03-04_
 
 ### Other Tooling
 - **Fail2ban** installed (`fail2ban` v0.11.2); SSH jail active — 3 failures in 10 min → 1h ban. Config: `/etc/fail2ban/jail.local`.
-- Docker/Portainer, WireGuard, and Log2RAM are not installed at present.
+- **Log2RAM** installed; journals stored in tmpfs (128M) to reduce SD card wear. Config: `/etc/log2ram.conf`.
+- Docker/Portainer and WireGuard are not installed at present.
 
 ### Firewall (UFW)
 - Managed by `/usr/sbin/ufw`; configured using `scripts/configure_ufw.sh` (run with `sudo bash scripts/configure_ufw.sh`).
@@ -57,12 +79,14 @@ All scripts live in `scripts/` and should be kept in sync with the Pi via git.
 | `scripts/check_health.sh` | Pi | Versions, disk, memory, throttle, Fail2ban bans, UFW rules |
 | `scripts/configure_ufw.sh` | Pi (sudo) | Re-apply UFW rules after IPv6 prefix changes |
 
-**Recommended monthly routine:**
-1. `ssh admin@192.168.1.5 'sudo bash ~/pi/scripts/update.sh'`
-2. `bash ./scripts/backup.sh` (from Mac)
-3. `ssh admin@192.168.1.5 'bash ~/pi/scripts/check_health.sh'`
-4. `sudo vcgencmd get_throttled` on Pi — confirm `0x0`
-5. Review Pi-hole Top Blocked Domains in the web UI
+**Automated Maintenance:**
+A systemd timer runs `update.sh` automatically on the first Sunday of each month at 03:00 (with 30-minute random delay). Check timer status: `systemctl list-timers pi-maintenance.timer`. View logs: `journalctl -u pi-maintenance.service`.
+
+**Recommended monthly routine (manual):**
+1. `bash ./scripts/backup.sh` (from Mac)
+2. `ssh admin@192.168.1.5 'bash ~/pi/scripts/check_health.sh'`
+3. `sudo vcgencmd get_throttled` on Pi — confirm `0x0`
+4. Review Pi-hole Top Blocked Domains in the web UI
 
 ## Notable Configuration Files
 - `/etc/dhcpcd.conf` – static IP, gateway, and DNS loopback configuration.

@@ -55,7 +55,7 @@ Tasks that are intentionally never Ansible-managed are marked `n/a`.
 |----|------|--------|------|------|
 | P1-00 | Install Ansible on Mac | low | low | [x] |
 | P1-01 | Create inventory.yml + ansible.cfg | low | low | [x] |
-| P1-02 | Create playbook structure (site.yml, group_vars, roles) | low | low | [ ] |
+| P1-02 | Create playbook structure (site.yml, group_vars, roles) | low | low | [x] |
 
 **Phase verification:** `ansible all -m ping` returns `pong`.
 
@@ -82,10 +82,10 @@ Tasks that are intentionally never Ansible-managed are marked `n/a`.
 
 | ID | Task | Effort | Risk | Done | Ansible |
 |----|------|--------|------|------|---------|
-| P3-00 | Unattended security upgrades | low | low | [ ] | [ ] |
-| P3-01 | SSH hardening + Fail2ban + UFW (manual steps) | medium | medium | [ ] | [ ] |
-| P3-02 | Ansible role: security (SSH + Fail2ban + UFW) | medium | low | [ ] | [ ] |
-| P3-03 | Service failure notifications (ntfy.sh) | low | low | [ ] | [ ] |
+| P3-00 | Unattended security upgrades | low | low | [x] | [x] |
+| P3-01 | SSH hardening + Fail2ban + UFW (manual steps) | medium | medium | [x] | [x] |
+| P3-02 | Ansible role: security (SSH + Fail2ban + UFW) | medium | low | [x] | [x] |
+| P3-03 | Service failure notifications (ntfy.sh) | low | low | [x] | [x] |
 
 **Phase verification:** SSH password auth rejected; `ufw status` shows expected rules; `fail2ban-client status sshd` shows jail active; ntfy.sh notification fires on simulated failure; playbook second run has `changed=0`.
 
@@ -96,11 +96,11 @@ Tasks that are intentionally never Ansible-managed are marked `n/a`.
 
 | ID | Task | Effort | Risk | Done | Ansible |
 |----|------|--------|------|------|---------|
-| P4-00 | Deploy scripts and .bashrc | low | low | [ ] | [ ] |
-| P4-01 | Log2RAM (SD wear reduction via tmpfs journal) | low | low | [ ] | [ ] |
-| P4-02 | SD card health monitoring (extend check_health.sh) | low | low | [ ] | [ ] |
-| P4-03 | Systemd maintenance timer (automated monthly updates) | low | low | [ ] | [ ] |
-| P4-04 | Hardware inventory in README | low | none | [ ] | n/a |
+| P4-00 | Deploy scripts and .bashrc | low | low | [x] | [x] |
+| P4-01 | Log2RAM (SD wear reduction via tmpfs journal) | low | low | [x] | [x] |
+| P4-02 | SD card health monitoring (extend check_health.sh) | low | low | [x] | [x] |
+| P4-03 | Systemd maintenance timer (automated monthly updates) | low | low | [x] | [x] |
+| P4-04 | Hardware inventory in README | low | none | [x] | n/a |
 
 **Phase verification:** `systemctl is-active log2ram`; `findmnt /var/log` shows tmpfs; health check script runs cleanly; maintenance timer is enabled; `ansible-playbook site.yml --check` exits with `failed=0 changed=0`.
 

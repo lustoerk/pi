@@ -1,3 +1,260 @@
 ---
-# Placeholder task file for security role
-# Add tasks for SSH hardening, Fail2ban, UFW, etc.
+# --- Unattended security upgrades ---
+- name: Ensure unattended-upgrades package is installed
+  ansible.builtin.apt:
+    name: unattended-upgrades
+    state: present
+    update_cache: true
+
+- name: Deploy 51pi-security configuration
+  ansible.builtin.template:
+    src: 51pi-security.j2
+    dest: /etc/apt/apt.conf.d/51pi-security
+    owner: root
+    group: root
+    mode: "0644"
+
+- name: Deploy 20auto-upgrades configuration
+  ansible.builtin.template:
+    src: 20auto-upgrades.j2
+    dest: /etc/apt/apt.conf.d/20auto-upgrades
+    owner: root
+    group: root
+    mode: "0644"
+
+# --- SSH hardening ---
+- name: Deploy SSH hardening drop-in
+  ansible.builtin.template:
+    src: 99-hardening.conf.j2
+    dest: /etc/ssh/sshd_config.d/99-hardening.conf
+    owner: root
+    group: root
+    mode: "0600"
+  notify: Restart sshd
+
+- name: Verify sshd config syntax
+  ansible.builtin.command: sshd -t
+  changed_when: false
+
+# --- Fail2ban ---
+- name: Ensure fail2ban is installed
+  ansible.builtin.apt:
+    name: fail2ban
+    state: present
+    update_cache: true
+
+- name: Deploy Fail2ban jail configuration
+  ansible.builtin.template:
+    src: jail.local.j2
+    dest: /etc/fail2ban/jail.local
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart fail2ban
+
+- name: Ensure fail2ban service is running and enabled
+  ansible.builtin.systemd:
+    name: fail2ban
+    state: started
+    enabled: true
+
+# --- UFW firewall ---
+- name: Ensure ufw package is installed
+  ansible.builtin.apt:
+    name: ufw
+    state: present
+
+- name: Set UFW default inbound policy to deny
+  community.general.ufw:
+    default: deny
+    direction: incoming
+
+- name: Set UFW default outbound policy to allow
+  community.general.ufw:
+    default: allow
+    direction: outgoing
+
+- name: Allow LAN SSH (IPv4)
+  community.general.ufw:
+    rule: allow
+    src: "{{ pi_lan_subnet_v4 }}"
+    port: "22"
+    proto: tcp
+
+- name: Allow LAN DNS TCP (IPv4)
+  community.general.ufw:
+    rule: allow
+    src: "{{ pi_lan_subnet_v4 }}"
+    port: "53"
+    proto: tcp
+
+- name: Allow LAN DNS UDP (IPv4)
+  community.general.ufw:
+    rule: allow
+    src: "{{ pi_lan_subnet_v4 }}"
+    port: "53"
+    proto: udp
+
+- name: Allow LAN HTTP (IPv4)
+  community.general.ufw:
+    rule: allow
+    src: "{{ pi_lan_subnet_v4 }}"
+    port: "80"
+    proto: tcp
+
+- name: Allow LAN HTTPS (IPv4)
+  community.general.ufw:
+    rule: allow
+    src: "{{ pi_lan_subnet_v4 }}"
+    port: "443"
+    proto: tcp
+
+- name: Enable UFW
+  community.general.ufw:
+    state: enabled
+
+# --- Journald size limit (for Log2RAM compatibility) ---
+- name: Ensure journald drop-in directory exists
+  ansible.builtin.file:
+    path: /etc/systemd/journald.conf.d
+    state: directory
+    mode: "0755"
+
+- name: Deploy journald size limit configuration
+  ansible.builtin.copy:
+    content: |
+      [Journal]
+      SystemMaxUse=50M
+      MaxFileSec=7day
+    dest: /etc/systemd/journald.conf.d/size-limit.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Restart systemd-journald
+
+- name: Vacuum journal to free up space for log2ram
+  ansible.builtin.command: journalctl --vacuum-size=50M
+  changed_when: false
+
+# --- Log2RAM ---
+- name: Ensure azlux signing key is present
+  ansible.builtin.get_url:
+    url: https://azlux.fr/repo.gpg
+    dest: /usr/share/keyrings/azlux-archive-keyring.gpg
+    mode: "0644"
+
+- name: Ensure azlux apt repository is configured
+  ansible.builtin.apt_repository:
+    repo: "deb [signed-by=/usr/share/keyrings/azlux-archive-keyring.gpg] http://packages.azlux.fr/debian/ bookworm main"
+    state: present
+    filename: azlux
+
+- name: Ensure log2ram is installed
+  ansible.builtin.apt:
+    name: log2ram
+    state: present
+    update_cache: true
+
+- name: Configure log2ram SIZE
+  ansible.builtin.lineinfile:
+    path: /etc/log2ram.conf
+    regexp: '^SIZE='
+    line: 'SIZE=128M'
+  notify: Reboot required notice
+
+- name: Ensure log2ram service is enabled
+  ansible.builtin.systemd:
+    name: log2ram
+    enabled: true
+    state: started
+
+# --- Service failure notifications ---
+- name: Deploy notify-failure service template
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../scripts/notify-failure@.service"
+    dest: /etc/systemd/system/notify-failure@.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload systemd
+
+- name: Ensure pihole-FTL OnFailure drop-in directory exists
+  ansible.builtin.file:
+    path: /etc/systemd/system/pihole-FTL.service.d
+    state: directory
+    mode: "0755"
+
+- name: Deploy pihole-FTL OnFailure drop-in
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../scripts/pihole-FTL-notify.conf"
+    dest: /etc/systemd/system/pihole-FTL.service.d/notify.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload systemd
+
+- name: Ensure unbound OnFailure drop-in directory exists
+  ansible.builtin.file:
+    path: /etc/systemd/system/unbound.service.d
+    state: directory
+    mode: "0755"
+
+- name: Deploy unbound OnFailure drop-in
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../scripts/unbound-notify.conf"
+    dest: /etc/systemd/system/unbound.service.d/notify.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload systemd
+
+# --- Maintenance timer ---
+- name: Deploy pi-maintenance.service unit
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../scripts/pi-maintenance.service"
+    dest: /etc/systemd/system/pi-maintenance.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload systemd
+
+- name: Deploy pi-maintenance.timer unit
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../scripts/pi-maintenance.timer"
+    dest: /etc/systemd/system/pi-maintenance.timer
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload systemd
+
+- name: Enable and start pi-maintenance timer
+  ansible.builtin.systemd:
+    name: pi-maintenance.timer
+    state: started
+    enabled: true
+    daemon_reload: true
+
+# --- Deploy scripts ---
+- name: Ensure pi scripts directory exists
+  ansible.builtin.file:
+    path: /home/admin/pi/scripts
+    state: directory
+    owner: admin
+    group: admin
+    mode: "0755"
+
+- name: Deploy check_health.sh
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../scripts/check_health.sh"
+    dest: /home/admin/pi/scripts/check_health.sh
+    owner: admin
+    group: admin
+    mode: "0755"
+
+- name: Deploy update.sh
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../scripts/update.sh"
+    dest: /home/admin/pi/scripts/update.sh
+    owner: admin
+    group: admin
+    mode: "0755"
