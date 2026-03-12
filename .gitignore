@@ -22,5 +22,5 @@
 .claude/
 session-context.md
 
-# Local notification config (contains ntfy topic)
-scripts/pi-notify.env
+# Ansible Vault password file (if using --vault-password-file)
+.vault_pass
