@@ -99,7 +99,7 @@ A systemd timer runs maintenance automatically on the first Sunday of each month
 - `/lib/systemd/system/unbound.service` – Unbound service definition.
 
 ## Postponed / Future Work
-See `POSTPONED.md` for tasks that are documented but not yet implemented:
+The following phases are documented but not yet implemented:
 - Phase 7: Advanced Security (CrowdSec, SSH key rotation, port scan audit)
 - Phase 8: Networking (WireGuard VPN, selective routing, SSD boot)
 - P5-01: Local DNS records for LAN devices (requires device inventory)

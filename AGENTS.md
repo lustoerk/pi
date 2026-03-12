@@ -5,17 +5,14 @@ This repo tracks configuration, scripts, and documentation for the Raspberry Pi 
 ## Current State
 
 **Phases 0-6 are complete.** The Pi is fully managed by Ansible with idempotent roles.
-Phases 7-8 are documented in `POSTPONED.md` for future implementation.
+Future work (CrowdSec, WireGuard, SSD boot) is noted in README.md under "Postponed / Future Work".
 
 ## Key Documents
 
 | Document | Purpose |
 |----------|---------|
-| `OPERATIONS.md` | How every service works, configs, and troubleshooting |
-| `ROADMAP.md` | Phase status tables |
-| `DISASTER_RECOVERY.md` | Full rebuild runbook |
-| `POSTPONED.md` | Deferred work (Phases 7-8, P5-01, DR-00, CB-00) |
-| `SESSION_CONTEXT.md` | Current state for session continuity |
+| `docs/operations.md` | How every service works, configs, and troubleshooting |
+| `docs/history/` | Phase-by-phase implementation history |
 
 ## Access
 
@@ -35,7 +32,7 @@ ansible-playbook ansible/site.yml --check --diff
 ansible-playbook ansible/site.yml
 ```
 
-Roles: `pihole`, `unbound`, `security`, `monitoring` — see `OPERATIONS.md` for details.
+Roles: `pihole`, `unbound`, `security`, `monitoring` — see `docs/operations.md` for details.
 
 ## Safety Rules
 
@@ -68,8 +65,7 @@ Roles: `pihole`, `unbound`, `security`, `monitoring` — see `OPERATIONS.md` for
 
 1. Run the full verification checklist from the task file
 2. Verify service health: `systemctl is-active pihole-FTL unbound ssh ufw fail2ban`
-3. Update `ROADMAP.md` status columns immediately after validation
-4. Run idempotency check for Ansible changes: second run must show `changed=0`
+3. Run idempotency check for Ansible changes: second run must show `changed=0`
 
 ## Key File Locations on Pi
 
