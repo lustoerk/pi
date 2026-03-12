@@ -24,3 +24,6 @@ session-context.md
 
 # Ansible Vault password file (if using --vault-password-file)
 .vault_pass
+
+# JetBrains IDE files
+.idea/
