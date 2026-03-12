@@ -236,6 +236,37 @@
     enabled: true
   when: grafana_service.stat.exists or not ansible_check_mode
 
+# --- Service failure notification drop-ins ---
+- name: Ensure pihole-FTL OnFailure drop-in directory exists
+  ansible.builtin.file:
+    path: /etc/systemd/system/pihole-FTL.service.d
+    state: directory
+    mode: "0755"
+
+- name: Deploy pihole-FTL OnFailure drop-in
+  ansible.builtin.copy:
+    src: pihole-FTL-notify.conf
+    dest: /etc/systemd/system/pihole-FTL.service.d/notify.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload systemd
+
+- name: Ensure unbound OnFailure drop-in directory exists
+  ansible.builtin.file:
+    path: /etc/systemd/system/unbound.service.d
+    state: directory
+    mode: "0755"
+
+- name: Deploy unbound OnFailure drop-in
+  ansible.builtin.copy:
+    src: unbound-notify.conf
+    dest: /etc/systemd/system/unbound.service.d/notify.conf
+    owner: root
+    group: root
+    mode: "0644"
+  notify: Reload systemd
+
 # --- UFW Rules ---
 - name: Allow Uptime Kuma port (3001) from LAN
   community.general.ufw:

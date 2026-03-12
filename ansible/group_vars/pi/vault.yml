@@ -1,0 +1,16 @@
+# Ansible Vault — encrypt this file before committing:
+#   ansible-vault encrypt ansible/group_vars/pi/vault.yml
+#
+# To edit after encrypting:
+#   ansible-vault edit ansible/group_vars/pi/vault.yml
+#
+# To run a playbook with vault:
+#   ansible-playbook -i ansible/inventory.yml ansible/site.yml --ask-vault-pass
+#   (or use: --vault-password-file ~/.vault_pass)
+
+# Get the Pi-hole API password from the Pi:
+#   ssh admin@<pi-ip> "sudo cat /etc/pihole/cli_pw"
+vault_pihole_api_password: "CHANGEME"
+
+# Your ntfy.sh topic for failure notifications
+vault_ntfy_topic: "CHANGEME"

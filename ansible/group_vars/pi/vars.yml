@@ -6,6 +6,6 @@ pi_lan_subnet_v4: 192.168.1.0/24
 # admin_user: admin
 
 # Monitoring stack
-# NOTE: pihole_api_password must be set! Get the CLI password from /etc/pihole/cli_pw
-# For production, move this to vault.yml and encrypt with Ansible Vault.
-pihole_api_password: "REDACTED="
+# Secrets are stored in vault.yml — encrypt it with: ansible-vault encrypt ansible/group_vars/pi/vault.yml
+pihole_api_password: "{{ vault_pihole_api_password }}"
+ntfy_topic: "{{ vault_ntfy_topic }}"

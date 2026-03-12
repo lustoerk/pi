@@ -170,39 +170,9 @@
 
 # --- Service failure notifications ---
 - name: Deploy notify-failure service template
-  ansible.builtin.copy:
-    src: "{{ playbook_dir }}/../scripts/notify-failure@.service"
+  ansible.builtin.template:
+    src: notify-failure@.service.j2
     dest: /etc/systemd/system/notify-failure@.service
-    owner: root
-    group: root
-    mode: "0644"
-  notify: Reload systemd
-
-- name: Ensure pihole-FTL OnFailure drop-in directory exists
-  ansible.builtin.file:
-    path: /etc/systemd/system/pihole-FTL.service.d
-    state: directory
-    mode: "0755"
-
-- name: Deploy pihole-FTL OnFailure drop-in
-  ansible.builtin.copy:
-    src: "{{ playbook_dir }}/../scripts/pihole-FTL-notify.conf"
-    dest: /etc/systemd/system/pihole-FTL.service.d/notify.conf
-    owner: root
-    group: root
-    mode: "0644"
-  notify: Reload systemd
-
-- name: Ensure unbound OnFailure drop-in directory exists
-  ansible.builtin.file:
-    path: /etc/systemd/system/unbound.service.d
-    state: directory
-    mode: "0755"
-
-- name: Deploy unbound OnFailure drop-in
-  ansible.builtin.copy:
-    src: "{{ playbook_dir }}/../scripts/unbound-notify.conf"
-    dest: /etc/systemd/system/unbound.service.d/notify.conf
     owner: root
     group: root
     mode: "0644"
@@ -211,7 +181,7 @@
 # --- Maintenance timer ---
 - name: Deploy pi-maintenance.service unit
   ansible.builtin.copy:
-    src: "{{ playbook_dir }}/../scripts/pi-maintenance.service"
+    src: pi-maintenance.service
     dest: /etc/systemd/system/pi-maintenance.service
     owner: root
     group: root
@@ -220,7 +190,7 @@
 
 - name: Deploy pi-maintenance.timer unit
   ansible.builtin.copy:
-    src: "{{ playbook_dir }}/../scripts/pi-maintenance.timer"
+    src: pi-maintenance.timer
     dest: /etc/systemd/system/pi-maintenance.timer
     owner: root
     group: root

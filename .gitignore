@@ -21,3 +21,6 @@
 # Claude session files
 .claude/
 session-context.md
+
+# Local notification config (contains ntfy topic)
+scripts/pi-notify.env

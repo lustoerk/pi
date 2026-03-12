@@ -4,7 +4,7 @@ After=network-online.target
 
 [Service]
 Type=oneshot
-Environment="NTFY_TOPIC=pi-alerts-xk7m3q"
+Environment="NTFY_TOPIC={{ ntfy_topic }}"
 ExecStart=/bin/bash -c 'curl -s \
   -H "Title: Pi service failure" \
   -H "Priority: urgent" \
