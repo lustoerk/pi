@@ -315,7 +315,7 @@ sends an ntfy.sh notification.
 | Property | Value |
 |----------|-------|
 | Service template | `notify-failure@.service` |
-| Topic | `pi-alerts-xk7m3q` (on ntfy.sh) |
+| Topic | `YOUR_NTFY_TOPIC` (on ntfy.sh) |
 | Ansible role | `ansible/roles/security/` |
 
 **How it works:**
@@ -328,7 +328,7 @@ sends an ntfy.sh notification.
 - `/etc/systemd/system/pihole-FTL.service.d/notify.conf`
 - `/etc/systemd/system/unbound.service.d/notify.conf`
 
-**Test:** `curl -d "Test notification" https://ntfy.sh/pi-alerts-xk7m3q`
+**Test:** `curl -d "Test notification" https://ntfy.sh/YOUR_NTFY_TOPIC`
 
 ---
 

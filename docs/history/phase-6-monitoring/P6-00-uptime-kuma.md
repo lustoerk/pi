@@ -198,7 +198,7 @@ Navigate to `http://192.168.1.5:3001`.
 1. Settings → Notifications → **Add notification**
 2. Type: **ntfy**
 3. ntfy Server URL: `https://ntfy.sh`
-4. Topic: your topic (e.g., `pi-alerts-xk7m3q`)
+4. Topic: your topic (e.g., `YOUR_NTFY_TOPIC`)
 5. Priority: High
 6. Save, then click **Test** — verify notification arrives on phone.
 7. Assign this notification to each monitor.

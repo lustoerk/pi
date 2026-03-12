@@ -29,7 +29,7 @@ receive notifications. No data leaves the Pi except the service name and a times
 - iOS: search "ntfy" in the App Store and install the app by "Phillipp Heckel".
 - Android: same on Google Play or F-Droid.
 
-Choose a topic name — a random string works best (like `pi-alerts-xk7m3q`). The topic is
+Choose a topic name — a random string works best (like `YOUR_NTFY_TOPIC`). The topic is
 not secret by default (anyone who knows it can send/receive). Use a hard-to-guess string.
 
 Subscribe to your topic in the app:
@@ -41,15 +41,15 @@ Subscribe to your topic in the app:
 
 **Where:** Pi
 
-Replace `pi-alerts-xk7m3q` with your actual topic name:
+Replace `YOUR_NTFY_TOPIC` with your actual topic name:
 
 ```bash
-curl -d "Test: pihole-FTL is working" https://ntfy.sh/pi-alerts-xk7m3q
+curl -d "Test: pihole-FTL is working" https://ntfy.sh/YOUR_NTFY_TOPIC
 ```
 
 **Expected output:**
 ```json
-{"id":"...","time":...,"event":"message","topic":"pi-alerts-xk7m3q","message":"Test: pihole-FTL is working"}
+{"id":"...","time":...,"event":"message","topic":"YOUR_NTFY_TOPIC","message":"Test: pihole-FTL is working"}
 ```
 
 Check your phone — you should receive the notification.
@@ -68,7 +68,7 @@ After=network-online.target
 
 [Service]
 Type=oneshot
-Environment="NTFY_TOPIC=pi-alerts-xk7m3q"
+Environment="NTFY_TOPIC=YOUR_NTFY_TOPIC"
 ExecStart=/bin/bash -c 'curl -s \
   -H "Title: Pi service failure" \
   -H "Priority: urgent" \
@@ -78,7 +78,7 @@ ExecStart=/bin/bash -c 'curl -s \
 EOF
 ```
 
-**Notes:** Replace `pi-alerts-xk7m3q` with your actual topic. The `%i` is a systemd
+**Notes:** Replace `YOUR_NTFY_TOPIC` with your actual topic. The `%i` is a systemd
 specifier that becomes the instance name — e.g. `pihole-FTL` when triggered by
 `notify-failure@pihole-FTL.service`.
 
@@ -161,7 +161,7 @@ systemctl is-active pihole-FTL
 
 ```bash
 sudo tee /etc/pi-notify.env > /dev/null << 'EOF'
-NTFY_TOPIC=pi-alerts-xk7m3q
+NTFY_TOPIC=YOUR_NTFY_TOPIC
 EOF
 sudo chmod 600 /etc/pi-notify.env
 ```
