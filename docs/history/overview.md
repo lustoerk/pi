@@ -1,5 +1,8 @@
 # Migration History
 
+> **Deploying from scratch?** See the [Setup Guide](../setup.md).
+> This directory is a historical archive of the build process.
+
 This directory contains completed phases and historical documentation of the Pi's manual setup.
 
 ## Structure
@@ -95,9 +98,10 @@ Task files in `/history` are read-only references. Do not modify them — they r
 
 ## Full Rebuild Path
 
-To rebuild from scratch:
-1. Complete Phase 0 manually (flash SD, static IP, Debian upgrade)
-2. Run: `ansible-playbook ansible/site.yml`
-3. Re-run mkcert TLS manually (P2-02 — cannot be automated)
+To rebuild from scratch, follow the [Setup Guide](../setup.md) — it covers everything from flashing the SD card through Ansible deploy, TLS setup, and monitoring configuration.
 
-This recreates Phases 1-6 automatically.
+For reference, the high-level steps are:
+1. Complete Phase 0 manually (flash SD, static IP, package update)
+2. Run: `ansible-playbook ansible/site.yml`
+3. Re-run mkcert TLS manually (cannot be automated)
+4. Complete Uptime Kuma first-run wizard

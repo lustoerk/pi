@@ -35,61 +35,10 @@ No Docker. All services run as native systemd units.
 
 ---
 
-## Reproducing This Setup
+## Getting Started
 
-### Prerequisites
-
-- Raspberry Pi 4 with Raspberry Pi OS Lite 64-bit (Debian 12 / bookworm)
-- Static IP configured and SSH key-based access enabled
-- Ansible on your Mac/Linux machine: `brew install ansible`
-- An [ntfy.sh](https://ntfy.sh) topic for push alerts
-
-### Phase 0 — Manual bootstrap (one-time, before Ansible)
-
-1. [P0-00: Flash SD card](docs/history/phase-0-pre-ansible/P0-00-flash-sd-card.md)
-2. [P0-01: Static IP](docs/history/phase-0-pre-ansible/P0-01-static-ip.md)
-3. [P0-02: Upgrade to Debian 12](docs/history/phase-0-pre-ansible/P0-02-debian12-upgrade.md)
-
-### Secrets setup
-
-Create `ansible/group_vars/pi/vault.yml`:
-
-```yaml
-vault_pihole_api_password: "your-pihole-web-password"
-vault_ntfy_topic: "your-ntfy-topic-name"
-```
-
-Encrypt it:
-
-```bash
-ansible-vault encrypt ansible/group_vars/pi/vault.yml
-```
-
-Update `ansible/inventory.yml` with your Pi's IP and SSH key path.
-
-### Deploy
-
-```bash
-# Dry-run — preview changes, make none
-ansible-playbook ansible/site.yml --check --diff
-
-# Apply
-ansible-playbook ansible/site.yml
-```
-
-This deploys Phases 1–6 automatically: Ansible foundation → Pi-hole + Unbound → security hardening → operational tooling → monitoring stack.
-
-### Post-deploy: mkcert TLS (manual)
-
-mkcert TLS cannot be automated. After the playbook completes, follow [P2-02: mkcert TLS](docs/history/phase-2-core-dns/P2-02-mkcert-tls.md).
-
-### Post-deploy: Uptime Kuma first-run
-
-Uptime Kuma requires one-time setup via the web UI at `http://<pi-ip>:3001`:
-
-1. Create an admin account on first visit
-2. Add monitors for DNS, Pi-hole UI, and internet connectivity
-3. Configure ntfy.sh notification channel
+**[Setup Guide](docs/setup.md)** — step-by-step from bare SD card to fully running stack.
+Covers manual bootstrap, Ansible deploy, TLS certificate, and monitoring setup.
 
 ---
 
