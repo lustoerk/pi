@@ -1,6 +1,6 @@
 # Operations Guide
 
-_Last updated: 2026-03-04_
+_Last updated: 2026-03-12_
 
 This document describes every tool running on the Pi, what it does, where its config lives,
 and how to operate and troubleshoot it. For disaster recovery, see `DISASTER_RECOVERY.md`.
@@ -375,6 +375,10 @@ sudo systemctl restart uptime-kuma     # Restart
 journalctl -u uptime-kuma -f           # Tail logs
 ```
 
+**First-run setup (one-time):** Go to `http://192.168.1.5:3001`, create an admin account,
+add monitors for DNS, Pi-hole UI, and internet connectivity, then configure the ntfy.sh
+notification channel for alerts.
+
 **Configuration is done via the web UI** — monitors, notifications, and status pages are
 stored in `/opt/uptime-kuma/data/kuma.db`.
 
@@ -461,10 +465,16 @@ serves metrics in Prometheus format.
 All scripts live in `scripts/` in this repo and are deployed to `/home/admin/pi/scripts/`
 on the Pi via Ansible.
 
+**Running `check_health.sh` remotely (no SSH needed):**
+
+```bash
+ansible raspberrypi -i ansible/inventory.yml -m script -a scripts/check_health.sh --become
+```
+
 | Script | Where | Purpose |
 |--------|-------|---------|
 | `backup.sh` | Mac | Rsync Pi-hole and Unbound config to `~/backups/pi/` |
-| `check_health.sh` | Pi | Print versions, disk, memory, services, SD health, bans |
+| `check_health.sh` | Mac (via Ansible) | Print versions, disk, memory, services, SD health, bans |
 | `notify-failure@.service` | Pi (systemd) | Template unit that sends ntfy.sh alerts on service failure |
 | `pi-maintenance.service` | Pi (systemd) | Monthly maintenance service (apt + pihole updates) |
 | `pi-maintenance.timer` | Pi (systemd) | Timer: first Sunday of month at 03:00 |
@@ -532,7 +542,7 @@ ansible-playbook ansible/site.yml
 
 ### SD card degradation
 
-1. Run `bash ~/pi/scripts/check_health.sh` — check the SD Card Health section
+1. Run `ansible raspberrypi -i ansible/inventory.yml -m script -a scripts/check_health.sh --become` — check the SD Card Health section
 2. `dmesg | grep -i "mmcblk\|mmc0" | grep -i "error\|fail"` — kernel-level errors
 3. `vcgencmd get_throttled` — `0x0` is healthy, anything else indicates power/thermal issues
 4. If errors appear: plan SSD migration (see `POSTPONED.md`, P8-02)

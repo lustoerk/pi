@@ -1,119 +1,147 @@
-# Raspberry Pi Network Services
+# Pi — Home DNS & Ad-blocker
 
-_Last update: 2026-03-04_
+Raspberry Pi 4 running Pi-hole + Unbound as a private recursive DNS resolver and network-wide ad-blocker. Fully managed with Ansible — one playbook converges the entire stack.
 
-## Current Overview
-- Role: Home DNS ad-blocker and recursive resolver for the LAN
-- Hardware: Raspberry Pi 4 Model B Rev 1.1
-- OS: Debian GNU/Linux 12 (bookworm) 64-bit; kernel 6.1.21-v8+
-- Hostname: `pi`
-- Network: Static IP `192.168.1.5/24` on `eth0` via `/etc/dhcpcd.conf`; gateway `192.168.1.1`; local DNS loopback `127.0.0.1`
-- Access: `ssh admin@192.168.1.5` (key-based authentication; host key refreshed 2025-09-22)
+## Architecture
+
+```
+LAN devices ──DNS (53)──→ Pi-hole ──→ Unbound (:5335) ──→ Root DNS servers
+                            │
+                            ├── blocks ads via gravity.db (1.7M+ domains)
+                            └── web UI on :80/:443 (mkcert TLS)
+
+Pi-hole ──API──→ pihole-exporter (:9617) ──→ Prometheus (:9090) ──→ Grafana (:3000)
+
+Uptime Kuma (:3001) ──polls──→ Pi-hole, DNS, internet ──alert──→ ntfy.sh → phone
+
+systemd OnFailure ──→ notify-failure@.service ──→ ntfy.sh → phone
+```
+
+## Stack
+
+| Component | Purpose | Port |
+|---|---|---|
+| Pi-hole v6 | DNS-based ad-blocker, web UI | 53, 80, 443 |
+| Unbound | Recursive resolver — no upstream third-party DNS | 5335 (localhost) |
+| Fail2ban | SSH intrusion prevention | — |
+| UFW | Host firewall (LAN-only ingress) | — |
+| Log2RAM | tmpfs for `/var/log` (SD card wear reduction) | — |
+| Uptime Kuma | Uptime monitoring + ntfy.sh alerts | 3001 |
+| Prometheus | Metrics store | 9090 |
+| Grafana | Metrics dashboards | 3000 |
+| Pi-hole Exporter | Pi-hole → Prometheus bridge | 9617 (localhost) |
+
+No Docker. All services run as native systemd units.
+
+---
+
+## Reproducing This Setup
+
+### Prerequisites
+
+- Raspberry Pi 4 with Raspberry Pi OS Lite 64-bit (Debian 12 / bookworm)
+- Static IP configured and SSH key-based access enabled
+- Ansible on your Mac/Linux machine: `brew install ansible`
+- An [ntfy.sh](https://ntfy.sh) topic for push alerts
+
+### Phase 0 — Manual bootstrap (one-time, before Ansible)
+
+1. [P0-00: Flash SD card](docs/history/phase-0-pre-ansible/P0-00-flash-sd-card.md)
+2. [P0-01: Static IP](docs/history/phase-0-pre-ansible/P0-01-static-ip.md)
+3. [P0-02: Upgrade to Debian 12](docs/history/phase-0-pre-ansible/P0-02-debian12-upgrade.md)
+
+### Secrets setup
+
+Create `ansible/group_vars/pi/vault.yml`:
+
+```yaml
+vault_pihole_api_password: "your-pihole-web-password"
+vault_ntfy_topic: "your-ntfy-topic-name"
+```
+
+Encrypt it:
+
+```bash
+ansible-vault encrypt ansible/group_vars/pi/vault.yml
+```
+
+Update `ansible/inventory.yml` with your Pi's IP and SSH key path.
+
+### Deploy
+
+```bash
+# Dry-run — preview changes, make none
+ansible-playbook ansible/site.yml --check --diff
+
+# Apply
+ansible-playbook ansible/site.yml
+```
+
+This deploys Phases 1–6 automatically: Ansible foundation → Pi-hole + Unbound → security hardening → operational tooling → monitoring stack.
+
+### Post-deploy: mkcert TLS (manual)
+
+mkcert TLS cannot be automated. After the playbook completes, follow [P2-02: mkcert TLS](docs/history/phase-2-core-dns/P2-02-mkcert-tls.md).
+
+### Post-deploy: Uptime Kuma first-run
+
+Uptime Kuma requires one-time setup via the web UI at `http://<pi-ip>:3001`:
+
+1. Create an admin account on first visit
+2. Add monitors for DNS, Pi-hole UI, and internet connectivity
+3. Configure ntfy.sh notification channel
+
+---
+
+## Operations
+
+See [docs/operations.md](docs/operations.md) for per-service config reference, common commands, health checks, and troubleshooting.
+
+**Quick health check (no SSH needed):**
+
+```bash
+ansible raspberrypi -i ansible/inventory.yml -m script -a scripts/check_health.sh --become
+```
+
+**Recommended monthly routine:**
+
+```bash
+bash ./scripts/backup.sh                                                              # backup configs to ~/backups/pi/
+ansible raspberrypi -i ansible/inventory.yml -m script -a scripts/check_health.sh --become  # health check
+```
+
+Then review Pi-hole's Top Blocked Domains in the web UI.
+
+---
+
+## Ansible
+
+| Path | Purpose |
+|---|---|
+| `ansible/inventory.yml` | Host definition |
+| `ansible/site.yml` | Main playbook |
+| `ansible/group_vars/pi/vars.yml` | Variables |
+| `ansible/group_vars/pi/vault.yml` | Encrypted secrets (vault) |
+| `ansible/roles/pihole/` | Pi-hole config |
+| `ansible/roles/unbound/` | Unbound config |
+| `ansible/roles/security/` | SSH, Fail2ban, UFW, Log2RAM, notifications |
+| `ansible/roles/monitoring/` | Uptime Kuma, Prometheus, Grafana, Pi-hole Exporter |
+
+---
 
 ## Hardware
 
 | Component | Details |
-|-----------|---------|
-| Board | Raspberry Pi 4 Model B Rev 1.1 |
-| Revision | b03111 |
-| RAM | 1.8 GB |
-| SD card | SC64G (SanDisk Ultra) — 64GB |
-| SD card manufacturer ID | 0x000003 |
-| SD card OEM ID | 0x5344 |
-| Power supply | Official Raspberry Pi USB-C Power Supply 5.1V 3A PSU |
-| Case | Official Raspberry Pi 4 Case (red/white) |
-| Cooling | Passive heatsinks |
-| Typical idle temp | Check with `vcgencmd measure_temp` on Pi |
-| Throttle state | Check with `vcgencmd get_throttled` on Pi |
+|---|---|
+| Board | Raspberry Pi 4 Model B Rev 1.1 (1.8 GB RAM) |
+| Storage | SanDisk Ultra microSDXC 64GB |
+| Power | Official Raspberry Pi USB-C PSU 5.1V 3A |
+| Network | Static IP `192.168.1.5` via `eth0` |
 
-### Replacement parts
-- **SD card**: SanDisk Ultra microSDXC 64GB (or equivalent Class 10/UHS-I)
-- **PSU**: Official Raspberry Pi USB-C Power Supply 5.1V 3A (or equivalent 5V 3A USB-C)
-- **Board**: Raspberry Pi 4 Model B 2GB/4GB/8GB variants
-
-## Services
-### Pi-hole
-- Installed via the `pihole-meta` package; running directly on the host (Docker not present)
-- Versions (`pihole -v`): Core v6.4, Web v6.4.1, FTL v6.5
-- Service `pihole-FTL.service` enabled and active (`/etc/systemd/system/pihole-FTL.service`)
-- Upstream resolvers defined in `/etc/pihole/pihole.toml` as `127.0.0.1#5335` and `::1#5335` (Unbound)
-- DNSSEC, EDNS Client Subnet, ESNI blocking, and CNAME deep inspection enabled
-- DHCP is done by the FritzBox at `192.168.1.1`
-- Local domain set to `hole`; reverse lookups for `192.8.0/24` delegated to `192.168.1.1 (fritz.box)`
-- `pihole status` reports blocking enabled. Web UI: `http://pi.hole` (redirects to HTTPS) → `https://pi.hole/admin`; also reachable via `https://192.168.1.5/admin`
-- TLS: mkcert-issued cert at `/etc/pihole/tls.pem`; covers `pi.hole`, `pi.local`, `192.168.1.5`; valid until Jun 2028. `validity = 0` prevents Pi-hole from auto-regenerating it. Mac trust: run `mkcert -install` once. mkcert CA on Pi at `/usr/local/share/ca-certificates/mkcert-local-ca.crt`.
-- Key files: `/etc/pihole/pihole.toml`, `/var/log/pihole/*`, `/etc/systemd/system/pihole-FTL.service`
-
-### Unbound
-- Package version 1.17.1 (`unbound 1.17.1-2+deb12u4`); binary at `/usr/sbin/unbound`.
-- Service `unbound.service` enabled and running; listens on localhost port 5335.
-- Pi-hole specific config stored in `/etc/unbound/unbound.conf.d/pi-hole.conf` (loopback interfaces, DNSSEC hardening, private-address filters, EDNS buffer set to 1232).
-- Root trust anchor maintained via `/var/lib/unbound/root.key` through systemd helpers.
-
-## Other Tooling
-- **Fail2ban** installed (`fail2ban` v0.11.2); SSH jail active — 3 failures in 10 min → 1h ban. Config: `/etc/fail2ban/jail.local`.
-- **Log2RAM** installed; journals stored in tmpfs (128M) to reduce SD card wear. Config: `/etc/log2ram.conf`.
-- **Monitoring Stack** (Phase 6):
-  - **Uptime Kuma** — Self-hosted uptime monitoring on port 3001 (`http://192.168.1.5:3001`)
-  - **Grafana** — Metrics visualization on port 3000 (`http://192.168.1.5:3000`)
-  - **Prometheus** — Time-series database on port 9090 (`http://192.168.1.5:9090`)
-  - **Pi-hole Exporter** — Pi-hole metrics exporter on port 9617 (localhost only)
-- Docker/Portainer and WireGuard are not installed at present.
-
-## Firewall (UFW)
-- Managed by Ansible (`roles/security/`); UFW rules are applied automatically during playbook runs.
-- Default policy: deny inbound, allow outbound; logging enabled (low).
-- SSH hardened via `/etc/ssh/sshd_config.d/99-hardening.conf`: password auth disabled, `AllowUsers admin`, `PermitRootLogin no`, `LoginGraceTime 30`, `MaxAuthTries 3`.
-- Allowed LAN ingress:
-  - IPv4 `192.168.1.0/24`: SSH (`22/tcp`), DNS (`53/tcp,udp`), Pi-hole UI (`80/tcp`, `443/tcp`), Uptime Kuma (`3001/tcp`), Grafana (`3000/tcp`).
-  - IPv6 `/64` prefixes detected on `eth0` (currently `fdc4:edf6:c7c5:0::/64` ULA and `2003:ef:2f2f:c600::/64` global) with identical allowances.
-- Verify rules: `sudo ufw status verbose`
-
-## Requirements & Access
-- SSH: `ssh admin@192.168.1.5` using your `~/.ssh/id_rsa` key (password auth is disabled). Ensure the host key fingerprint matches (`ssh-keygen -F 192.168.1.5`).
-- Unattended security upgrades: enabled via `/etc/apt/apt.conf.d/20auto-upgrades` + `51pi-security` (Debian Security + Raspberry Pi Foundation only; no auto-reboot).
-- Service control: `sudo systemctl restart pihole-FTL` or `sudo systemctl restart unbound` when applying config changes.
-
-## Maintenance Scripts
-Scripts are deployed by Ansible for reference. The Pi is fully managed via Ansible — run `ansible-playbook ansible/site.yml` for any configuration changes.
-
-| Script | Where to run | Purpose |
-|---|---|---|
-| `scripts/backup.sh` | Mac | Manual backup: rsync Pi-hole/Unbound configs to `~/backups/pi/` |
-| `scripts/check_health.sh` | Pi | Manual health check: versions, disk, services, SD health |
-
-**Automated Maintenance:**
-A systemd timer runs maintenance automatically on the first Sunday of each month at 03:00 (with 30-minute random delay). Check timer: `systemctl list-timers pi-maintenance.timer`. View logs: `journalctl -u pi-maintenance.service`.
-
-**Recommended monthly routine (manual):**
-1. `bash ./scripts/backup.sh` (from Mac)
-2. `ssh admin@192.168.1.5 'bash ~/pi/scripts/check_health.sh'`
-3. `sudo vcgencmd get_throttled` on Pi — confirm `0x0`
-4. Review Pi-hole Top Blocked Domains in the web UI
-
-## Notable Configuration Files
-- `/etc/dhcpcd.conf` – static IP, gateway, and DNS loopback configuration.
-- `/etc/pihole/pihole.toml` – Pi-hole runtime configuration (changes annotated with `### CHANGED`).
-- `/etc/unbound/unbound.conf.d/pi-hole.conf` – recursive resolver settings used by Pi-hole.
-- `/etc/systemd/system/pihole-FTL.service` – Pi-hole service definition.
-- `/lib/systemd/system/unbound.service` – Unbound service definition.
+---
 
 ## Postponed / Future Work
-The following phases are documented but not yet implemented:
+
 - Phase 7: Advanced Security (CrowdSec, SSH key rotation, port scan audit)
-- Phase 8: Networking (WireGuard VPN, selective routing, SSD boot)
-- P5-01: Local DNS records for LAN devices (requires device inventory)
-
-**Note:** Uptime Kuma requires first-run setup via web UI at `http://192.168.1.5:3001`:
-1. Create admin account on first visit
-2. Add monitors for DNS, Pi-hole UI, and internet connectivity
-3. Configure ntfy.sh notifications for alerts
-
-## Legacy References
-Curated resources from earlier notes that remain helpful:
-- Pi-hole + Unbound walkthrough: https://medium.com/@puhuresi/how-to-install-pi-hole-and-unbound-a-beginners-guide-285456141ed3
-- Pi-hole and LAN hostname guidance: https://discourse.pi-hole.net/t/howto-using-pi-hole-as-lan-dns-server/533
-- WireGuard on Raspberry Pi: https://github.com/adrianmihalko/raspberrypiwireguard/blob/master/README.md
-- Security hardening references: https://www.thomas-krenn.com/de/wiki/Absicherung_eines_Debian_Servers, https://github.com/imthenachoman/How-To-Secure-A-Linux-Server
-- IPv6 notes for Pi-hole + Fritz!Box: https://adminforge.de/dns/pi-hole-ipv6-und-die-fritzbox/
-- Pi-hole Docker documentation (for comparison if containerizing later): https://github.com/pi-hole/docker-pi-hole
+- Phase 8: Networking (WireGuard VPN, selective routing, SSD boot migration)
+- P5-01: Local DNS records for LAN devices (can be done manually via Pi-hole web UI)
