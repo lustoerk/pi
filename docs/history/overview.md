@@ -73,15 +73,11 @@ DNS tuning (2/3 tasks completed):
 - **P5-01**: Local DNS records — SKIPPED (can be done manually via Pi-hole web UI when needed)
 - **P5-02**: Regex deny filters added — 17 total regex filters covering Google ads, analytics, tracking domains
 
-### Phase 6: Complete ✓
-Monitoring stack:
-- Uptime Kuma installed at `/opt/uptime-kuma` (Node.js 20.x, port 3001)
-- Pi-hole Exporter installed (`/usr/local/bin/pihole_exporter`, port 9617)
-- Prometheus installed (port 9090), scraping pihole-exporter
-- Grafana installed (port 3000), querying Prometheus
-- UFW rules added for ports 3000 and 3001
-- All monitoring services managed by Ansible (`ansible/roles/monitoring/`)
-- ntfy.sh integration via Uptime Kuma for downtime alerts
+### Phase 6: Removed
+Monitoring stack (Uptime Kuma, Prometheus, Grafana, Pi-hole Exporter) was designed but
+never deployed. Removed in favour of the built-in Pi-hole dashboard — the monitoring
+stack added significant complexity for marginal value on a 1.8 GB RAM device.
+Historical task files remain in `history/phase-6-monitoring/` for reference.
 
 ### Phases 7-8: Postponed
 See `POSTPONED.md` for documented future work.
@@ -98,10 +94,9 @@ Task files in `/history` are read-only references. Do not modify them — they r
 
 ## Full Rebuild Path
 
-To rebuild from scratch, follow the [Setup Guide](../setup.md) — it covers everything from flashing the SD card through Ansible deploy, TLS setup, and monitoring configuration.
+To rebuild from scratch, follow the [Setup Guide](../setup.md) — it covers everything from flashing the SD card through Ansible deploy and TLS setup.
 
 For reference, the high-level steps are:
 1. Complete Phase 0 manually (flash SD, static IP, package update)
 2. Run: `ansible-playbook ansible/site.yml`
 3. Re-run mkcert TLS manually (cannot be automated)
-4. Complete Uptime Kuma first-run wizard

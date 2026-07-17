@@ -18,9 +18,6 @@ Future work (CrowdSec, WireGuard, SSD boot) is noted in README.md under "Postpon
 
 - SSH: `ssh admin@192.168.1.5` — key-based only, password auth disabled
 - Pi-hole web UI: `https://pi.hole/admin` or `https://192.168.1.5/admin`
-- Uptime Kuma: `http://192.168.1.5:3001`
-- Grafana: `http://192.168.1.5:3000`
-- Prometheus: `http://192.168.1.5:9090`
 
 ## Ansible
 
@@ -32,7 +29,7 @@ ansible-playbook ansible/site.yml --check --diff
 ansible-playbook ansible/site.yml
 ```
 
-Roles: `pihole`, `unbound`, `security`, `monitoring` — see `docs/operations.md` for details.
+Roles: `pihole`, `unbound`, `security` — see `docs/operations.md` for details.
 
 ## Safety Rules
 
@@ -42,7 +39,7 @@ Roles: `pihole`, `unbound`, `security`, `monitoring` — see `docs/operations.md
 - **Do not `git add -A`** — stage files explicitly.
 - **Verify services** after every change:
   ```bash
-  systemctl is-active pihole-FTL unbound ssh ufw fail2ban log2ram uptime-kuma pihole-exporter prometheus grafana-server
+  systemctl is-active pihole-FTL unbound ssh ufw fail2ban log2ram
   ```
 
 ## After Any OS or Pi-hole Change

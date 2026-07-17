@@ -27,3 +27,6 @@ server:
   private-address: fd00::/8
   private-address: fe80::/10
   private-address: 2001:db8::/32
+
+  # Prevent Unbound from closing TCP connections before Pi-hole expects
+  tcp-idle-timeout: 600

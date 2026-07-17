@@ -26,11 +26,11 @@ Step-by-step from bare SD card to fully running stack. No need to leave this fil
 The setup has three phases:
 
 ```
-Manual bootstrap (Steps 1-4)  →  Ansible deploy (Step 5)  →  Manual post-deploy (Steps 6-7)
-        ~20 min                       ~10 min                       ~15 min
+Manual bootstrap (Steps 1-4)  →  Ansible deploy (Step 5)  →  Manual post-deploy (Step 6)
+        ~20 min                       ~10 min                       ~10 min
 ```
 
-Steps 1-3 prepare the Pi's OS manually. Step 4 configures Ansible on your Mac. Step 5 deploys the entire stack automatically. Steps 6-7 handle two things that can't be automated: TLS certificates and Uptime Kuma's first-run wizard.
+Steps 1-3 prepare the Pi's OS manually. Step 4 configures Ansible on your Mac. Step 5 deploys the entire stack automatically. Step 6 handles TLS certificates, which can't be automated because the mkcert CA private key lives on your Mac.
 
 **Estimated total time: ~45 minutes.**
 
@@ -306,7 +306,7 @@ Edit `ansible/inventory.yml` and verify:
 
 **Where:** Mac terminal
 
-> **Ansible takes over from here.** One playbook deploys the entire stack: Pi-hole, Unbound recursive DNS, security hardening (SSH, Fail2ban, UFW, unattended upgrades), operational tooling (Log2RAM, maintenance timer, scripts), and the monitoring stack (Uptime Kuma, Prometheus, Grafana, Pi-hole Exporter).
+> **Ansible takes over from here.** One playbook deploys the entire stack: Pi-hole, Unbound recursive DNS, security hardening (SSH, Fail2ban, UFW, unattended upgrades), and operational tooling (Log2RAM, maintenance timer, failure notifications, scripts).
 
 ### 5a. Dry run (preview changes)
 
@@ -468,41 +468,6 @@ rm /tmp/tls.crt /tmp/tls.key /tmp/tls.pem
 
 ---
 
-## Step 7 — Uptime Kuma First-Run
-
-**Where:** Mac browser
-
-Uptime Kuma is installed by Ansible but requires one-time setup via its web UI.
-
-### 7a. Open the dashboard
-
-Navigate to `http://192.168.1.5:3001` in your browser.
-
-### 7b. Create an admin account
-
-On first visit, you'll be prompted to create a username and password. This is the Uptime Kuma admin account — it's separate from the Pi's `admin` user.
-
-### 7c. Add monitors
-
-Click **"Add New Monitor"** and create monitors for:
-
-| Monitor | Type | Target |
-|---------|------|--------|
-| DNS resolution | DNS | Query `google.com` via `192.168.1.5` |
-| Pi-hole web UI | HTTP(s) | `https://192.168.1.5/admin` |
-| Internet connectivity | HTTP(s) | `https://1.1.1.1` (or any reliable external endpoint) |
-
-### 7d. Configure ntfy.sh notifications
-
-1. Go to **Settings** > **Notifications**.
-2. Click **"Setup Notification"**.
-3. Select **ntfy** as the notification type.
-4. Enter your ntfy.sh topic URL (e.g. `https://ntfy.sh/your-topic-name`).
-5. Click **Test** to verify you receive a push notification on your phone.
-6. Enable the notification for all monitors.
-
----
-
 ## Verify Everything Works
 
 Run through this checklist to confirm the full stack is healthy:
@@ -529,16 +494,6 @@ ssh admin@192.168.1.5 'dig google.com @127.0.0.1 -p 5335 +short'
 curl -sI https://pi.hole/admin | head -1
 # Expected: HTTP/2 200
 ```
-
-**Monitoring services:**
-```bash
-ssh admin@192.168.1.5 'systemctl is-active uptime-kuma pihole-exporter prometheus grafana-server'
-# Expected: four lines of "active"
-```
-
-**Alerts:**
-- Check Uptime Kuma at `http://192.168.1.5:3001` — all monitors should show green.
-- Send a test notification from Uptime Kuma to verify ntfy.sh delivery.
 
 **Full health check (remote, no SSH needed):**
 ```bash

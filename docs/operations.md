@@ -22,12 +22,6 @@ and how to operate and troubleshoot it. For disaster recovery, see `DISASTER_REC
   - [Log2RAM](#log2ram)
   - [Maintenance Timer](#maintenance-timer)
   - [Failure Notifications (ntfy.sh)](#failure-notifications-ntfysh)
-- [Monitoring Stack](#monitoring-stack)
-  - [Architecture](#monitoring-architecture)
-  - [Uptime Kuma](#uptime-kuma)
-  - [Prometheus](#prometheus)
-  - [Grafana](#grafana)
-  - [Pi-hole Exporter](#pi-hole-exporter)
 - [Scripts](#scripts)
 - [Ansible Management](#ansible-management)
 - [Troubleshooting](#troubleshooting)
@@ -39,12 +33,8 @@ and how to operate and troubleshoot it. For disaster recovery, see `DISASTER_REC
 ```
 LAN devices ──DNS (53)──→ Pi-hole ──→ Unbound (:5335) ──→ Root DNS servers
                             │
-                            ├── blocks ads via gravity.db (1.7M+ domains)
+                            ├── blocks ads via gravity.db (2.4M+ domains)
                             └── web UI on :80/:443 (mkcert TLS)
-
-Pi-hole ──API──→ pihole-exporter (:9617) ──scrape──→ Prometheus (:9090) ──query──→ Grafana (:3000)
-
-Uptime Kuma (:3001) ──polls──→ Pi-hole, DNS, internet ──alert──→ ntfy.sh → phone
 
 systemd OnFailure ──→ notify-failure@.service ──→ ntfy.sh → phone
 ```
@@ -187,9 +177,6 @@ outbound. Specific ports are opened only for the LAN subnet (`192.168.1.0/24`).
 | 53 | TCP/UDP | DNS (Pi-hole) |
 | 80 | TCP | HTTP (Pi-hole redirect) |
 | 443 | TCP | HTTPS (Pi-hole web UI) |
-| 3000 | TCP | Grafana |
-| 3001 | TCP | Uptime Kuma |
-
 **Common operations:**
 
 ```bash
@@ -200,7 +187,7 @@ sudo ufw reload                  # Reload after changes
 ```
 
 **Ansible-managed.** Do not edit rules manually — update the security role and re-run
-the playbook. The monitoring role also adds rules for ports 3000 and 3001.
+the playbook.
 
 ---
 
@@ -310,153 +297,23 @@ sends an ntfy.sh notification.
 
 ### Failure Notifications (ntfy.sh)
 
-**Purpose:** Sends push notifications to your phone when critical services fail.
+**Purpose:** Sends push notifications to your phone when services fail.
 
 | Property | Value |
 |----------|-------|
 | Service template | `notify-failure@.service` |
-| Topic | `YOUR_NTFY_TOPIC` (on ntfy.sh) |
+| Topic | configured via Ansible vault |
 | Ansible role | `ansible/roles/security/` |
 
 **How it works:**
-- Critical services (`pihole-FTL`, `unbound`) have `OnFailure=notify-failure@%n.service`
-  configured via systemd drop-in files
-- When a service crashes, systemd starts the notify-failure template unit
+- Services with `OnFailure=notify-failure@%n.service` trigger the template unit on crash
 - The template unit sends a `curl` POST to `ntfy.sh` with the failed service name
 
-**Drop-in locations on Pi:**
-- `/etc/systemd/system/pihole-FTL.service.d/notify.conf`
-- `/etc/systemd/system/unbound.service.d/notify.conf`
+**Limitation:** If Pi-hole or Unbound fail, DNS resolution breaks on the Pi, so `curl`
+to ntfy.sh will also fail. These notifications are most useful for non-DNS services
+(e.g. `pi-maintenance`). DNS failures are self-evident — your devices lose internet.
 
 **Test:** `curl -d "Test notification" https://ntfy.sh/YOUR_NTFY_TOPIC`
-
----
-
-## Monitoring Stack
-
-### Architecture {#monitoring-architecture}
-
-```
-Pi-hole ──API──→ pihole-exporter (:9617)
-                        │
-                    Prometheus (:9090) ←── scrapes every 15s
-                        │
-                    Grafana (:3000) ←── queries Prometheus
-
-Uptime Kuma (:3001) ──polls──→ Pi-hole, DNS, internet endpoints
-                        │
-                    ntfy.sh ──→ phone (on downtime)
-```
-
-All monitoring services run as native systemd units. Ansible role: `ansible/roles/monitoring/`.
-
----
-
-### Uptime Kuma
-
-**Purpose:** Uptime monitoring dashboard. Polls endpoints and sends alerts via ntfy.sh
-when services go down.
-
-| Property | Value |
-|----------|-------|
-| Service | `uptime-kuma.service` |
-| Port | 3001 |
-| URL | `http://192.168.1.5:3001` |
-| Install path | `/opt/uptime-kuma` |
-| Runs as | `uptimekuma` system user |
-| Runtime | Node.js 20.x |
-| Ansible role | `ansible/roles/monitoring/` |
-
-**Common operations:**
-
-```bash
-sudo systemctl status uptime-kuma      # Check status
-sudo systemctl restart uptime-kuma     # Restart
-journalctl -u uptime-kuma -f           # Tail logs
-```
-
-**First-run setup (one-time):** Go to `http://192.168.1.5:3001`, create an admin account,
-add monitors for DNS, Pi-hole UI, and internet connectivity, then configure the ntfy.sh
-notification channel for alerts.
-
-**Configuration is done via the web UI** — monitors, notifications, and status pages are
-stored in `/opt/uptime-kuma/data/kuma.db`.
-
----
-
-### Prometheus
-
-**Purpose:** Time-series metrics store. Scrapes pihole-exporter and node metrics, stores
-them for Grafana to query.
-
-| Property | Value |
-|----------|-------|
-| Service | `prometheus.service` |
-| Port | 9090 |
-| URL | `http://192.168.1.5:9090` |
-| Config | `/etc/prometheus/prometheus.yml` |
-| Ansible role | `ansible/roles/monitoring/` |
-
-**Scrape targets:**
-- `localhost:9617` — pihole-exporter (Pi-hole stats)
-- `localhost:9090` — Prometheus self-metrics
-
-**Common operations:**
-
-```bash
-sudo systemctl status prometheus         # Check status
-curl -s http://localhost:9090/-/healthy   # Health check
-curl -s http://localhost:9090/api/v1/targets | python3 -m json.tool  # List targets
-```
-
----
-
-### Grafana
-
-**Purpose:** Visualization dashboards. Queries Prometheus for Pi-hole metrics and displays
-them in graphs and panels.
-
-| Property | Value |
-|----------|-------|
-| Service | `grafana-server.service` |
-| Port | 3000 |
-| URL | `http://192.168.1.5:3000` |
-| Config | `/etc/grafana/grafana.ini` |
-| Ansible role | `ansible/roles/monitoring/` |
-
-**Default login:** `admin` / `admin` (change on first login).
-
-**Data source:** Prometheus at `http://localhost:9090` — configure via Grafana UI.
-
-**Common operations:**
-
-```bash
-sudo systemctl status grafana-server    # Check status
-sudo systemctl restart grafana-server   # Restart
-journalctl -u grafana-server -f         # Tail logs
-```
-
----
-
-### Pi-hole Exporter
-
-**Purpose:** Exposes Pi-hole stats as Prometheus metrics. Queries the Pi-hole API and
-serves metrics in Prometheus format.
-
-| Property | Value |
-|----------|-------|
-| Service | `pihole-exporter.service` |
-| Port | 9617 |
-| Binary | `/usr/local/bin/pihole_exporter` |
-| Env file | `/etc/pihole-exporter.env` |
-| Ansible role | `ansible/roles/monitoring/` |
-
-**Key environment variables (in `/etc/pihole-exporter.env`):**
-- `PIHOLE_HOSTNAME` — Pi-hole address (HTTPS)
-- `PIHOLE_API_TOKEN` — API password for Pi-hole v6
-- TLS verification is skipped (mkcert self-signed cert)
-
-**Verify:** `curl -s http://localhost:9617/metrics | head -20`
 
 ---
 
@@ -478,9 +335,6 @@ ansible raspberrypi -i ansible/inventory.yml -m script -a scripts/check_health.s
 | `notify-failure@.service` | Pi (systemd) | Template unit that sends ntfy.sh alerts on service failure |
 | `pi-maintenance.service` | Pi (systemd) | Monthly maintenance service (apt + pihole updates) |
 | `pi-maintenance.timer` | Pi (systemd) | Timer: first Sunday of month at 03:00 |
-| `pi-notify.env` | Pi | Environment variables for notification scripts |
-| `pihole-FTL-notify.conf` | Pi (drop-in) | OnFailure drop-in for pihole-FTL service |
-| `unbound-notify.conf` | Pi (drop-in) | OnFailure drop-in for unbound service |
 
 ---
 
@@ -497,7 +351,6 @@ multiple times produces `changed=0`.
 | `ansible/roles/pihole/` | Pi-hole config (`pihole.toml`) |
 | `ansible/roles/unbound/` | Unbound config (`pi-hole.conf`) |
 | `ansible/roles/security/` | SSH, Fail2ban, UFW, Log2RAM, scripts, notifications, maintenance |
-| `ansible/roles/monitoring/` | Uptime Kuma, Prometheus, Grafana, pihole-exporter |
 
 **Common commands:**
 
@@ -531,14 +384,6 @@ ansible-playbook ansible/site.yml
 3. Check `/etc/ssh/sshd_config.d/99-hardening.conf` for `AllowUsers`
 4. Verify your SSH key is in `~admin/.ssh/authorized_keys`
 5. `sudo systemctl restart sshd`
-
-### Monitoring service down
-
-1. Check all services: `systemctl is-active uptime-kuma pihole-exporter prometheus grafana-server`
-2. View logs: `journalctl -u <service-name> -n 50`
-3. Restart: `sudo systemctl restart <service-name>`
-4. If Uptime Kuma won't start: check Node.js is installed (`node --version`)
-5. If pihole-exporter won't start: verify `/etc/pihole-exporter.env` has correct API token
 
 ### SD card degradation
 

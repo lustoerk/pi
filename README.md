@@ -7,12 +7,8 @@ Raspberry Pi 4 running Pi-hole + Unbound as a private recursive DNS resolver and
 ```
 LAN devices ──DNS (53)──→ Pi-hole ──→ Unbound (:5335) ──→ Root DNS servers
                             │
-                            ├── blocks ads via gravity.db (1.7M+ domains)
+                            ├── blocks ads via gravity.db (2.4M+ domains)
                             └── web UI on :80/:443 (mkcert TLS)
-
-Pi-hole ──API──→ pihole-exporter (:9617) ──→ Prometheus (:9090) ──→ Grafana (:3000)
-
-Uptime Kuma (:3001) ──polls──→ Pi-hole, DNS, internet ──alert──→ ntfy.sh → phone
 
 systemd OnFailure ──→ notify-failure@.service ──→ ntfy.sh → phone
 ```
@@ -26,10 +22,6 @@ systemd OnFailure ──→ notify-failure@.service ──→ ntfy.sh → phone
 | Fail2ban | SSH intrusion prevention | — |
 | UFW | Host firewall (LAN-only ingress) | — |
 | Log2RAM | tmpfs for `/var/log` (SD card wear reduction) | — |
-| Uptime Kuma | Uptime monitoring + ntfy.sh alerts | 3001 |
-| Prometheus | Metrics store | 9090 |
-| Grafana | Metrics dashboards | 3000 |
-| Pi-hole Exporter | Pi-hole → Prometheus bridge | 9617 (localhost) |
 
 No Docker. All services run as native systemd units.
 
@@ -38,7 +30,7 @@ No Docker. All services run as native systemd units.
 ## Getting Started
 
 **[Setup Guide](docs/setup.md)** — step-by-step from bare SD card to fully running stack.
-Covers manual bootstrap, Ansible deploy, TLS certificate, and monitoring setup.
+Covers manual bootstrap, Ansible deploy, and TLS certificate setup.
 
 ---
 
@@ -74,7 +66,6 @@ Then review Pi-hole's Top Blocked Domains in the web UI.
 | `ansible/roles/pihole/` | Pi-hole config |
 | `ansible/roles/unbound/` | Unbound config |
 | `ansible/roles/security/` | SSH, Fail2ban, UFW, Log2RAM, notifications |
-| `ansible/roles/monitoring/` | Uptime Kuma, Prometheus, Grafana, Pi-hole Exporter |
 
 ---
 
