@@ -159,7 +159,7 @@
   ansible.builtin.lineinfile:
     path: /etc/log2ram.conf
     regexp: '^SIZE='
-    line: 'SIZE=128M'
+    line: 'SIZE=256M'
   notify: Reboot required notice
 
 - name: Ensure log2ram service is enabled

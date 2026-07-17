@@ -248,14 +248,14 @@ Logs are synced to disk periodically and on shutdown.
 |----------|-------|
 | Service | `log2ram.service` |
 | Config | `/etc/log2ram.conf` |
-| Size | 128 MB |
+| Size | 256 MB |
 | Ansible role | `ansible/roles/security/` |
 
 **Verify:**
 
 ```bash
 findmnt /var/log     # Should show tmpfs
-df -h /var/log       # Should show ~128M
+df -h /var/log       # Should show ~256M
 ```
 
 **Journald is capped at 50M** (`/etc/systemd/journald.conf.d/size-limit.conf`) to prevent
