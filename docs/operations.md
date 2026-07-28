@@ -387,7 +387,7 @@ ansible-playbook ansible/site.yml
 
 ### SD card degradation
 
-1. Run `ansible raspberrypi -i ansible/inventory.yml -m script -a scripts/check_health.sh --become` — check the SD Card Health section
+1. Run `ansible raspberrypi -i ansible/inventory.yml -m script -a scripts/check_health.sh --become --ask-vault-pass` — check the SD Card Health section
 2. `dmesg | grep -i "mmcblk\|mmc0" | grep -i "error\|fail"` — kernel-level errors
 3. `vcgencmd get_throttled` — `0x0` is healthy, anything else indicates power/thermal issues
 4. If errors appear: plan SSD migration (see `POSTPONED.md`, P8-02)

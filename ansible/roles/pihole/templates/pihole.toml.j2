@@ -1,7 +1,7 @@
-# Pi-hole configuration file (v6.5)
+# Pi-hole configuration file (v6.7)
 # Encoding: UTF-8
 # This file is managed by pihole-FTL
-# Last updated on 2026-03-04 01:42:16 CET
+# Last updated on 2026-07-17 22:02:30 CEST
 
 [dns]
   # Upstream DNS Servers to be used by Pi-hole. If this is not set, Pi-hole will not
@@ -23,18 +23,23 @@
   #     true or false
   CNAMEdeepInspect = true
 
-  # Should _esni. subdomains be blocked by default? Encrypted Server Name Indication
-  # (ESNI) is certainly a good step into the right direction to enhance privacy on the
-  # web. It prevents on-path observers, including ISPs, coffee shop owners and
-  # firewalls, from intercepting the TLS Server Name Indication (SNI) extension by
-  # encrypting it. This prevents the SNI from being used to determine which websites
-  # users are visiting.
+  # Should _esni. subdomains of blocked domains also be blocked by default? Encrypted
+  # Server Name Indication (ESNI) is certainly a good step into the right direction to
+  # enhance privacy on the web. It prevents on-path observers, including ISPs, coffee
+  # shop owners and firewalls, from intercepting the TLS Server Name Indication (SNI)
+  # extension by encrypting it. This prevents the SNI from being used to determine which
+  # websites users are visiting.
   #
   # ESNI will obviously cause issues for pixelserv-tls which will be unable to generate
-  # matching certificates on-the-fly when it cannot read the SNI. Cloudflare and Firefox
-  # are already enabling ESNI. According to the IETF draft (link above), we can easily
-  # restore pixelserv-tls's operation by replying NXDOMAIN to _esni. subdomains of
-  # blocked domains as this mimics a "not configured for this domain" behavior.
+  # matching certificates on-the-fly when it cannot read the SNI. According to the IETF
+  # draft (link above), we can easily restore pixelserv-tls's operation by replying
+  # NXDOMAIN to _esni. subdomains of blocked domains as this mimics a "not configured
+  # for this domain" behavior.
+  #
+  # ESNI is mostly obsolete. It was previously rolled out by Cloudflare and Firefox, but
+  # they, as well as almost every client and server, are now using Encrypted Client
+  # Hello (ECH) instead of ESNI. ECH is served via the HTTPS record on the same RRname,
+  # so it will automatically be blocked.
   #
   # Allowed values are:
   #     true or false
@@ -558,7 +563,7 @@
   #
   # Allowed values are:
   #     A valid IPv4 address, or empty string ("")
-  start = "192.168.1.50" ### CHANGED, default = ""
+  start = ""
 
   # End address of the DHCP address pool
   #
@@ -566,7 +571,7 @@
   #
   # Allowed values are:
   #     A valid IPv4 address, or empty string ("")
-  end = "192.168.1.200" ### CHANGED, default = ""
+  end = ""
 
   # Address of the gateway to be used (typically the address of your router in a home
   # installation)
@@ -575,7 +580,7 @@
   #
   # Allowed values are:
   #     A valid IPv4 address, or empty string ("")
-  router = "192.168.1.1" ### CHANGED, default = ""
+  router = ""
 
   # The netmask used by your Pi-hole. For directly connected networks (i.e., networks on
   # which the machine running Pi-hole has an interface) the netmask is optional and may
@@ -599,7 +604,7 @@
   #     The lease time can be in seconds, or minutes (e.g., "45m") or hours (e.g., "1h")
   #     or days (like "2d") or even weeks ("1w"). You may also use "infinite" as string
   #     but be aware of the drawbacks
-  leaseTime = "744h" ### CHANGED, default = ""
+  leaseTime = ""
 
   # Should Pi-hole make an attempt to also satisfy IPv6 address requests (be aware that
   # IPv6 works a whole lot different than IPv4)
@@ -660,11 +665,7 @@
   # Allowed values are:
   #     Array of static leases each one in the following form:
   #     "[<hwaddr>][,id:<client_id>|*][,set:<tag>][,tag:<tag>][,<ipaddr>][,<hostname>][,<lease_time>][,ignore]"
-  hosts = [
-    "0A:C3:2B:5F:2C:93,192.168.1.20,Bert",
-    "32:9B:5C:41:39:A6,192.168.1.21,Op",
-    "50:ED:3C:1C:D4:C8,192.168.1.30,AirvonAranziska"
-  ] ### CHANGED, default = []
+  hosts = []
 
   [ntp.ipv4]
     # Should FTL act as network time protocol (NTP) server (IPv4)?
@@ -752,6 +753,20 @@
   # Allowed values are:
   #     true or false
   resolveIPv6 = true
+
+  # Control whether FTL should attempt to obtain client names from the network table by
+  # MAC address.
+  #
+  #This can provide hostnames for devices that do not have a hostname or have multiple
+  # IP addresses (e.g. IPv4 and IPv6).
+  #However, MAC-derived names can be ambiguous (e.g., when a MAC appears for multiple
+  # IPs due to a router/NAT or MAC reuse), which may lead to incorrect hostnames being
+  # shown. Disabling this option can prevent such issues but may lead to more clients
+  # without hostnames.
+  #
+  # Allowed values are:
+  #     true or false
+  macNames = true
 
   # Control whether FTL should use the fallback option to try to obtain client names from
   # checking the network table. This behavior can be disabled with this option.
@@ -970,7 +985,7 @@
     "X-XSS-Protection: 0",
     "X-Content-Type-Options: nosniff",
     "Referrer-Policy: strict-origin-when-cross-origin"
-  ] ### CHANGED, default = [ "X-DNS-Prefetch-Control: off", "Content-Security-Policy: default-src 'none'; connect-src 'self'; font-src 'self'; frame-ancestors 'none'; img-src 'self'; manifest-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'", "X-Frame-Options: DENY", "X-XSS-Protection: 0", "X-Content-Type-Options: nosniff", "Referrer-Policy: strict-origin-when-cross-origin" ]
+  ] ### CHANGED, default = [ "X-DNS-Prefetch-Control: off", "Content-Security-Policy: default-src 'none'; connect-src 'self'; font-src 'self'; frame-ancestors 'none'; img-src 'self'; manifest-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; form-action 'self'", "X-Frame-Options: DENY", "X-XSS-Protection: 0", "X-Content-Type-Options: nosniff", "Referrer-Policy: strict-origin-when-cross-origin" ]
 
   # Should the web server serve all files in webserver.paths.webroot directory?
   #
@@ -1032,7 +1047,7 @@
     # FTL (typically 'pihole'). This option is only required when at least one of
     # webserver.port is TLS. The file must be in PEM format, and it must have both,
     # private key and certificate (the *.pem file created must contain a 'CERTIFICATE'
-    # section as well as a 'RSA PRIVATE KEY' section).
+    # section as well as a 'PRIVATE KEY' section).
     #
     # The *.pem file can be created using `cp server.crt server.pem && cat server.key >>
     # server.pem` if you have these files instead
@@ -1136,9 +1151,10 @@
     #     A valid Pi-hole password hash
     pwhash = "$BALLOON-SHA256$v=1$s=1024,t=32$GCS/bLAI5uLHRFQupH0jWg==$7Mt+nj9foQylouxtyjXMxOZGXxol6UTYzTNuIa0qRUA=" ### CHANGED, default = ""
 
-    # Pi-hole 2FA TOTP secret. When set to something different than "", 2FA authentication
-    # will be enforced for the API and the web interface. This setting is write-only, you
-    # can not read the secret back.
+    # Pi-hole 2FA TOTP secret. When set to something different than an empty string, 2FA
+    # authentication will be enforced for the API and the web interface. This setting is
+    # write-only, the secret itself cannot be read back, but the CLI will show "********"
+    # to indicate that 2FA is configured.
     #
     # Allowed values are:
     #     A valid TOTP secret (20 Bytes in Base32 encoding)
@@ -1260,12 +1276,6 @@
       unit = "C"
 
 [files]
-  # The file which contains the PID of FTL's main process.
-  #
-  # Allowed values are:
-  #     Any writable file
-  pid = "/run/pihole-FTL.pid"
-
   # The location of FTL's long-term database
   #
   # Allowed values are:
@@ -1716,12 +1726,21 @@
   #     true or false
   timing = false
 
+  # Log gravity lookup and FTL DNS cache performance statistics every 5 minutes. For each
+  # operation type (gravity, antigravity, denylist, allowlist), reports the call count,
+  # average and maximum latency, and percentage of slow queries (>1 ms). Also reports
+  # the FTL cache hit/miss ratio, indicating how often gravity.db is queried at all.
+  #
+  # Allowed values are:
+  #     true or false
+  performance = false
+
   # Set all debug flags at once. This is a convenience option to enable all debug flags
   # at once. Note that this option is not persistent, setting it to true will enable all
   # *remaining* debug flags but unsetting it will disable *all* debug flags.
   all = false
 
 # Configuration statistics:
-# 166 total entries out of which 150 entries are default
+# 167 total entries out of which 151 entries are default
 # --> 16 entries are modified
 
