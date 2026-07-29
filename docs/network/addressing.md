@@ -5,7 +5,7 @@ Subnet: `192.168.1.0/24`
 | Range | Purpose | Notes |
 |---|---|---|
 | `.1` | FritzBox 7530 AX | Gateway, DHCP server, DNS forwarder (points clients at `.5`) |
-| `.2–.19` | Static infrastructure | `.5` Pi-hole (DNS). Rest unallocated. |
+| `.2–.19` | Static infrastructure | `.5` Pi-hole primary, `.6` reserved for Pi-hole secondary ([plan](../plans/dual-pihole.md)). Rest unallocated. |
 | `.20–.200` | FritzBox DHCP pool | 10-day leases. All client devices float here. |
 | `.201–.254` | Unused | Available for future static assignments. |
 
@@ -14,7 +14,8 @@ Subnet: `192.168.1.0/24`
 | IP | Host | Role |
 |---|---|---|
 | `192.168.1.1` | FritzBox 7530 AX | Gateway, DHCP, mesh controller |
-| `192.168.1.5` | Raspberry Pi 4 | Pi-hole + Unbound (DNS) |
+| `192.168.1.5` | Raspberry Pi 4 | Pi-hole + Unbound (primary DNS) |
+| `192.168.1.6` | Raspberry Pi 3B+ | Pi-hole + Unbound (secondary DNS, not yet provisioned) |
 
 ## Notes
 
